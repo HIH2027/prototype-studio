@@ -1,5 +1,5 @@
 import { LlmError, streamText } from "@/server/llm";
-import { parseLooseJson } from "@/server/json";
+import { parseLooseJson, takeObjects } from "@/server/json";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { conceptSystemPrompt, conceptUserMessage } from "@/server/prompt";
 import { cleanText, LENSES, MetaSchema, parseScreenLenient, STYLES, THEMES, type Concept, type StreamEvent } from "@/lib/spec";
@@ -47,19 +47,31 @@ export async function POST(req: Request) {
       const handleLine = (raw: string) => {
         const line = raw.trim().replace(/^```(?:json|jsonl)?/, "").replace(/```$/, "").trim();
         if (!line.startsWith("{") || count >= 3) return;
-        const obj = parseLooseJson(line) as { concept?: Record<string, unknown> } | null;
+        const obj = parseLooseJson(line) as Record<string, unknown> | null;
         if (!obj) {
           console.warn("concept line unparseable", line.length, line.slice(-120));
           return;
         }
-        const c = obj.concept ? (cleanText(obj.concept) as Record<string, unknown>) : null;
+        // Models sometimes put the home screen beside the concept or under another key.
+        const base = (obj.concept ?? (obj.meta ? obj : null)) as Record<string, unknown> | null;
+        const c = base
+          ? (cleanText({ ...base, home: base.home ?? base.screen ?? base.homeScreen ?? obj.home ?? obj.screen }) as Record<string, unknown>)
+          : null;
         if (!c) return;
         const slot = slots[count];
         // The slot's style and theme win, so the three never collapse into one look.
         const meta = MetaSchema.safeParse({ lang, ...(c.meta as object), style: slot.style, theme: slot.theme });
-        const home = parseScreenLenient({ ...(c.home as object), id: "home" });
+        const rawHome = (c.home ?? {}) as Record<string, unknown>;
+        const home = parseScreenLenient({
+          ...rawHome,
+          id: "home",
+          title: rawHome.title || (c.meta as Record<string, unknown> | undefined)?.name,
+        });
         if (!meta.success || !home || names.has(meta.data.name)) {
-          console.warn("concept rejected", meta.success ? "duplicate or bad home" : meta.error.issues[0]?.path);
+          console.warn(
+            "concept rejected",
+            !meta.success ? `meta ${meta.error.issues[0]?.path.join(".")}` : !home ? `home ${JSON.stringify(rawHome).slice(0, 240)}` : "duplicate name",
+          );
           return;
         }
         names.add(meta.data.name);
@@ -82,13 +94,11 @@ export async function POST(req: Request) {
           signal: req.signal,
         })) {
           buf += text;
-          let nl: number;
-          while ((nl = buf.indexOf("\n")) >= 0) {
-            handleLine(buf.slice(0, nl));
-            buf = buf.slice(nl + 1);
-          }
+          const { objects, rest } = takeObjects(buf);
+          objects.forEach(handleLine);
+          buf = rest;
         }
-        handleLine(buf);
+        if (buf.trim()) handleLine(buf);
         if (!count) send({ type: "error", code: "empty", message: "no usable concepts" });
         else send({ type: "done", count });
       } catch (e) {

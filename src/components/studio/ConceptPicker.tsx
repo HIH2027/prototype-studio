@@ -25,7 +25,7 @@ export function ConceptPicker({
   const Arrow = lang === "ar" ? ArrowLeftIcon : ArrowRightIcon;
   return (
     <div className="s-concepts">
-      {[0, 1, 2].map((i) => {
+      {[0, 1, 2].filter((i) => loading || concepts[i]).map((i) => {
         const c = concepts[i];
         const accent = c ? THEME_TOKENS[c.meta.theme].accent : undefined;
         return (

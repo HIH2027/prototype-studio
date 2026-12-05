@@ -212,7 +212,15 @@ function normLinks(v: unknown): unknown {
 export function parseScreenLenient(raw: unknown): Screen | null {
   if (!raw || typeof raw !== "object") return null;
   const cleaned = cleanText(raw) as Record<string, unknown>;
-  const r = { ...cleaned, id: normId(cleaned.id), blocks: normLinks(cleaned.blocks) } as Record<string, unknown>;
+  // Trim over-long screen titles and labels instead of rejecting the whole screen.
+  const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : v);
+  const r = {
+    ...cleaned,
+    id: normId(cleaned.id),
+    title: clip(cleaned.title, 60),
+    label: clip(cleaned.label, 24) || undefined,
+    blocks: normLinks(cleaned.blocks),
+  } as Record<string, unknown>;
   const blocks = Array.isArray(r.blocks)
     ? r.blocks.flatMap((b) => {
         const p = BlockSchema.safeParse(b);

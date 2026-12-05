@@ -30,7 +30,7 @@ BLOCK TYPES (a screen is a list of blocks, top to bottom; up to 10):
 `;
 
 const FORMAT = `
-OUTPUT FORMAT: JSON Lines. One JSON object per line, nothing else: no prose, no markdown, no code fences.
+OUTPUT FORMAT: JSON Lines. One JSON object per line, nothing else: no prose, no markdown, no code fences. Inside text values never use the " character; quote with « » (Arabic) or ‘ ’ (English).
 Line 1: {"meta":{"name","tagline","lang","theme","style","icon","audience","problem","solution"}}
 Then one line per screen, in the order a user meets them: {"screen":{"id","title","label"?,"tab"?,"blocks":[...]}}
 - "id": short lowercase slug, letters/digits/hyphens (home, log, family, doctor-message).
@@ -93,7 +93,7 @@ export function safetyReviewMessage(specJson: string, lang: "ar" | "en") {
  * different style and lens so the three never collapse into one idea.
  */
 const CONCEPT_FORMAT = `
-OUTPUT FORMAT: exactly three JSON Lines, nothing else (no prose, no code fences). One line per concept:
+OUTPUT FORMAT: exactly three JSON Lines, nothing else (no prose, no code fences). Inside text values never use the " character; quote with « » or ‘ ’. One line per concept:
 {"concept":{"lens","why","meta":{"name","tagline","lang","theme","style","icon","audience","problem","solution"},"home":{"id":"home","title","label","tab":"home","blocks":[...]}}}
 - "why": one short sentence in the app language saying what makes this direction different, for the team choosing.
 - "home": only the home screen, 3–6 blocks, showing this direction's core value at a glance. Its buttons may point to screens that will be built later; use short sensible ids.

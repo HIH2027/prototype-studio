@@ -1,5 +1,5 @@
 import { LlmError, streamText } from "@/server/llm";
-import { parseLooseJson } from "@/server/json";
+import { parseLooseJson, takeObjects } from "@/server/json";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { buildFromConceptMessage, createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
 import { cleanText, ConceptSchema, MetaSchema, NextSchema, parseScreenLenient, parseSpec, type Meta, type StreamEvent } from "@/lib/spec";
@@ -80,13 +80,11 @@ export async function POST(req: Request) {
       try {
         for await (const text of streamText({ system: SYSTEM, user, effort, maxTokens: 32000, signal: req.signal })) {
           buf += text;
-          let nl: number;
-          while ((nl = buf.indexOf("\n")) >= 0) {
-            handleLine(buf.slice(0, nl));
-            buf = buf.slice(nl + 1);
-          }
+          const { objects, rest } = takeObjects(buf);
+          objects.forEach(handleLine);
+          buf = rest;
         }
-        handleLine(buf);
+        if (buf.trim()) handleLine(buf);
         if (!metaSent || !screens) send({ type: "error", code: "empty", message: "no usable output" });
         else send({ type: "done", count: screens });
       } catch (e) {
