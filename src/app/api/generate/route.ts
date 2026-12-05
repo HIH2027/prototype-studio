@@ -1,7 +1,7 @@
 import { LlmError, streamText } from "@/server/llm";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
-import { MetaSchema, parseScreenLenient, parseSpec, type StreamEvent } from "@/lib/spec";
+import { cleanText, MetaSchema, parseScreenLenient, parseSpec, type StreamEvent } from "@/lib/spec";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
           return;
         }
         if (obj.meta && !metaSent) {
-          const m = MetaSchema.safeParse({ lang, ...(obj.meta as object) });
+          const m = MetaSchema.safeParse(cleanText({ lang, ...(obj.meta as object) }));
           if (m.success) {
             metaSent = true;
             send({ type: "meta", meta: m.data });

@@ -44,7 +44,7 @@ Freedom: choose the number of screens (usually 3–7), the flow, the tone, the t
 The only hard rules:
 - Every "to" must point to a screen id you output (dead links break the demo).
 - It supports care, it doesn't diagnose or prescribe; doses and numbers stay clinically plausible. Where acute danger is genuinely part of the flow (symptoms, triage, dangerous readings), give one clear escalation path (997 in Saudi Arabia, or the local number); don't sprinkle warnings or disclaimers on screens that don't need them.
-- Write every string in the app language (lang). Arabic: natural, warm Modern Standard Arabic as a Saudi product team would write it, Arabic punctuation (، ؟ « »), Western digits (0–9). English: plain and warm.
+- Write every string in the app language (lang). Arabic: natural, warm Modern Standard Arabic as a Saudi product team would write it, Arabic punctuation (، ؟ « »), Western digits (0–9). English: plain and warm. Use only Arabic script (plus Latin for units, drug brand names and acronyms) in Arabic apps, and only Latin script in English apps; never words from other languages or scripts.
 `;
 /**
  * One short reference app showing the bar: a named product, a home screen that

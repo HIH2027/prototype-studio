@@ -128,10 +128,38 @@ export const AppSpecSchema = MetaSchema.extend({
 });
 export type AppSpec = z.infer<typeof AppSpecSchema>;
 
+/**
+ * Small models occasionally leak a word in an unrelated script (e.g. a Russian
+ * word inside Arabic copy). Remove runs of scripts the app never uses, then tidy
+ * the spacing and punctuation they leave behind. Applied to every string.
+ */
+const FOREIGN = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Devanagari}\p{Script=Thai}\p{Script=Hebrew}\p{Script=Armenian}\p{Script=Georgian}]+/gu;
+export function cleanText<T>(value: T): T {
+  if (typeof value === "string") {
+    if (!FOREIGN.test(value)) return value;
+    FOREIGN.lastIndex = 0;
+    return value
+      .replace(FOREIGN, "\u0000")
+      // "X <foreign>، أي <gloss>" → "X <gloss>": the gloss was the Arabic meaning.
+      .replace(/\s*\u0000\s*[،,]\s*(?:أي|يعني|i\.e\.)\s+(?:حجم\s+)?/g, " ")
+      .replace(/\u0000/g, "")
+      .replace(/\s+([،,.؟?!:؛])/g, "$1")
+      .replace(/([،,])\s*([،,])/g, "$1")
+      .replace(/(^|\s)[،,]\s*/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim() as T;
+  }
+  if (Array.isArray(value)) return value.map(cleanText) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cleanText(v)])) as T;
+  }
+  return value;
+}
+
 /** Drop blocks that fail validation instead of failing the whole screen. */
 export function parseScreenLenient(raw: unknown): Screen | null {
   if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
+  const r = cleanText(raw) as Record<string, unknown>;
   const blocks = Array.isArray(r.blocks)
     ? r.blocks.flatMap((b) => {
         const p = BlockSchema.safeParse(b);
