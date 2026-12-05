@@ -36,6 +36,28 @@
 11. **README that sells in 5 seconds:** 20-second GIF, live demo, Deploy-to-Vercel button, good-first-issue board. HIH7 participants become the first contributors.
 12. Launch: Show HN, Product Hunt, Arabic dev communities, other hackathons. Packs for other domains (education, government) come from the community.
 
+## Phase 1 status (shipped 5 Dec)
+Concept picker, three design styles, calendar/medcard/onboarding/timer blocks, next-move chips, undo/redo/original. Live at prototype-studio-three.vercel.app.
+
+## Your images and data in the prototype (new feature, proposed for Phase 2)
+**Feasible, and safe if we keep one rule: the model never supplies a URL; it only references assets we stored and named.**
+- **Upload:** `/api/assets` accepts PNG/JPEG/WebP only (no SVG: it can carry scripts), max 2 MB, max 6 per prototype. The server re-encodes each image (strips EXIF/location, resizes to ≤1600 px) and stores it in Vercel Blob. It returns our own id, e.g. `img_k3f9q2`.
+- **Understanding:** Haiku looks at each image once (vision) and writes a one-line description: "logo, navy and white", "product photo: glucose meter". The build prompt gets the list of ids with descriptions, so the model places them sensibly.
+- **Schema:** `meta.logo` (asset id, shown in the app bar and on the share page); new block `image` `{asset, alt, shape: wide|square|round, caption?}`; optional `image` on `hero`, `list` items and `choices` cards. Validation drops any asset id that isn't in this prototype's list, and anything URL-like is rejected. Rendering uses object-fit cover with theme-matched rounded corners per style.
+- **Data:** paste numbers or upload a CSV (≤ 200 rows). It's parsed in the browser, and a compact summary (columns plus rows) goes into the prompt. The model maps it into `chart`, `stats` and `list`. The server checks that chart values actually appear in the data, so numbers can't be invented.
+- **Safety:** a visible note says no real patient data and no identifiable faces. Images get the same "prototype, not a medical app" framing. Shared links keep working, because assets are public on our domain under unguessable ids.
+- **Cost:** one small vision call per image, roughly $0.0002 each.
+
+## Toolkit roadmap (the repo becomes a full kit, not just a website)
+1. **`hackathon-kit/` folder (no code, before the 20 Dec workshops):** pitch deck template (AR/EN), one-pagers on SFDA software-as-a-medical-device, PDPL and NPHIES, judging criteria, problem-validation canvas.
+2. **Export as a runnable Next.js project / open in StackBlitz.**
+3. **npm package `@prototype-studio/blocks`:** the RTL JSON-to-React blocks as a reusable library.
+4. **Synthetic patient data:** FHIR bundles with Saudi names and common conditions, usable in prototypes and by coders.
+5. **CLI:** `npx prototype-studio "idea"`, which prints a share link.
+6. **MCP server:** Claude/Cursor can build and edit prototypes from a chat.
+7. **Remixable gallery** of HIH7 prototypes (opt-in).
+These reinforce each other: the kit brings participants, the gallery shows results, and export, npm, CLI and MCP bring developers and stars.
+
 ## Cut / deferred
 - "Reality check" against existing apps (Haiku would hallucinate features without live search).
 - `playful` and `official` styles, `bodymap`, and extra languages: after launch, as community packs.
