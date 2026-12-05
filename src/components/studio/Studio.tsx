@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwiseIcon, ArrowClockwiseIcon, CursorClickIcon, PencilSimpleIcon, ShareNetworkIcon, ShieldCheckIcon,
@@ -379,9 +380,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
         <div className="s-panel-inner">
           <div className="s-top">
             <button type="button" className="s-brand" onClick={reset}>
-              <span className="s-logo" aria-hidden="true">
-                <Logo />
-              </span>
+              <Image className="s-logo" src="/ibni-mark.svg" alt="" width={40} height={40} />
               <span>
                 <span className="s-brand-name">{t.brand}</span>
                 <span className="s-brand-sub">{t.brandSub}</span>
@@ -886,15 +885,5 @@ function Findings({
         </li>
       ))}
     </ul>
-  );
-}
-
-function Logo() {
-  // A phone outline with a pulse line: prototype + health, drawn on a 24 grid.
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="6" y="2.5" width="12" height="19" rx="3" />
-      <path d="M8.5 12h2l1.2-2.6 1.6 5.2 1.2-2.6h1" />
-    </svg>
   );
 }

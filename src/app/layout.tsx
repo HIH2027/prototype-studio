@@ -40,13 +40,13 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "استوديو النماذج · Prototype Studio",
-    template: "%s · Prototype Studio",
+    default: "ابنِ · استوديو النماذج",
+    template: "%s · ابنِ",
   },
   description:
     "احكِ فكرتك الصحية وخلال دقيقة يكون عندك نموذج تطبيق تضغط فيه وتعدّله وتشاركه. Describe a health app idea and get a clickable prototype in a minute.",
   openGraph: {
-    title: "استوديو النماذج · Prototype Studio",
+    title: "ابنِ · استوديو النماذج",
     description: "From a spoken idea to a clickable health app prototype.",
     type: "website",
   },

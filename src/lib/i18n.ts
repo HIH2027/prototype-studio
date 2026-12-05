@@ -2,7 +2,7 @@ export type UiLang = "ar" | "en";
 
 export const UI = {
   ar: {
-    brand: "استوديو النماذج",
+    brand: "ابنِ",
     brandSub: "نماذج أولية لتطبيقات صحية",
     heroTitle: "احكِ فكرتك،\nنبني لك تطبيقها.",
     heroBody: "صف المشكلة ومن تخدم، وخلال ثوانٍ يكون عندك نموذج تطبيق تضغط فيه وتعدّله وتشاركه مع لجنة التحكيم.",
@@ -101,7 +101,7 @@ export const UI = {
     tryIt: "جرّبه على جوالك",
   },
   en: {
-    brand: "Prototype Studio",
+    brand: "Ibni",
     brandSub: "Health app prototypes",
     heroTitle: "Describe your idea.\nWe’ll build the app.",
     heroBody: "Say what the problem is and who it’s for. In seconds you’ll have a clickable app you can edit and share with the judges.",
