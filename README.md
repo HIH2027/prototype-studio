@@ -38,7 +38,7 @@ voice / text ─▶ /api/generate ─▶ Claude (streams JSON Lines)
 
 ```bash
 npm install
-cp .env.example .env.local   # then add ANTHROPIC_API_KEY
+cp .env.example .env.local   # then add OPENROUTER_API_KEY (or ANTHROPIC_API_KEY)
 npm run dev
 ```
 
@@ -48,15 +48,15 @@ Open <http://localhost:3000>. Add `?demo=1` to load a sample prototype without c
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | yes | Claude API key |
-| `CLAUDE_MODEL` | no | Defaults to `claude-opus-5-5` |
-| `ACCESS_CODE` | no | Require an event code before anyone can generate |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | no | Upstash Redis: short share links and shared rate limits |
-| `LIMIT_GENERATE`, `LIMIT_REVIEW`, `LIMIT_SHARE`, `LIMIT_DAILY_TOTAL` | no | Abuse limits per IP and per day |
+| `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` | one of them | Model provider. OpenRouter is used when both are set |
+| `LLM_MODEL` | no | Defaults to Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) |
+| `ACCESS_CODE` | no | Require an event code before anyone can generate; empty means public |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | in production | Upstash Redis: shared rate limits and short share links |
+| `LIMIT_GENERATE`, `LIMIT_REVIEW`, `LIMIT_SHARE`, `LIMIT_DAILY_TOTAL` | no | Per visitor per hour (10 / 10 / 30) and all visitors per day (400) |
 
 ### Host it for your own hackathon
 
-Deploy to Vercel, add the Upstash Redis integration from the Vercel Marketplace, set `ANTHROPIC_API_KEY` and `ACCESS_CODE`, and share the code with your participants. In production the studio refuses to call the model until both Redis and an access code are configured, so a public link can't drain your API credits.
+Deploy to Vercel, add the Upstash Redis integration from the Vercel Marketplace, and set `OPENROUTER_API_KEY`. Optionally set `ACCESS_CODE` and share it with your participants. In production the studio refuses to call the model until Redis is configured, so per-visitor and daily limits always hold. Also set a credit limit on the OpenRouter key itself as a hard ceiling.
 
 ## Contributing
 

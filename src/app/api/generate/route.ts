@@ -1,4 +1,4 @@
-import { claude, FALLBACK, MODEL } from "@/server/claude";
+import { LlmError, streamText } from "@/server/llm";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
 import { MetaSchema, parseScreenLenient, parseSpec, type StreamEvent } from "@/lib/spec";
@@ -68,45 +68,27 @@ export async function POST(req: Request) {
       };
 
       try {
-        const ms = claude().beta.messages.stream(
-          {
-            model: MODEL,
-            max_tokens: 32000,
-            ...FALLBACK,
-            output_config: { effort },
-            system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-            messages: [{ role: "user", content: user }],
-          },
-          { signal: req.signal },
-        );
-        for await (const ev of ms) {
-          if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-            buf += ev.delta.text;
-            let nl: number;
-            while ((nl = buf.indexOf("\n")) >= 0) {
-              handleLine(buf.slice(0, nl));
-              buf = buf.slice(nl + 1);
-            }
+        for await (const text of streamText({ system: SYSTEM, user, effort, maxTokens: 32000, signal: req.signal })) {
+          buf += text;
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            handleLine(buf.slice(0, nl));
+            buf = buf.slice(nl + 1);
           }
         }
         handleLine(buf);
-        const final = await ms.finalMessage();
-        if (final.stop_reason === "refusal" && !screens) {
-          send({ type: "error", code: "model_refused", message: final.stop_details?.explanation ?? "refused" });
-        } else if (!metaSent || !screens) {
-          send({ type: "error", code: "empty", message: "no usable output" });
-        } else {
-          send({ type: "done", count: screens });
-        }
+        if (!metaSent || !screens) send({ type: "error", code: "empty", message: "no usable output" });
+        else send({ type: "done", count: screens });
       } catch (e) {
         if (!req.signal.aborted) {
           console.error("generate failed", e);
-          const status = (e as { status?: number }).status;
-          send({
-            type: "error",
-            code: status === 429 ? "rate_limited" : status === 401 ? "not_configured" : "upstream",
-            message: "generation failed",
-          });
+          const code = e instanceof LlmError ? e.code : "upstream";
+          // A refusal after some screens arrived still leaves a usable prototype.
+          if (!(code === "refused" && screens)) {
+            send({ type: "error", code: code === "refused" ? "model_refused" : code, message: "generation failed" });
+          } else {
+            send({ type: "done", count: screens });
+          }
         }
       } finally {
         controller.close();

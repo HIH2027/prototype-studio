@@ -2,11 +2,14 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { isConfigured } from "./llm";
 
 /**
- * Abuse protection for a public page that spends the owner's Claude credits:
- * same-origin check, optional event access code, per-IP and global limits,
- * and a body size cap. Uses Upstash Redis when configured, memory otherwise.
+ * Abuse protection for a public page that spends the owner's model credits:
+ * same-origin check, optional event access code, per-IP hourly limits, a
+ * global daily cap, and a body size cap. Uses Upstash Redis when configured,
+ * memory otherwise (local development only: memory limits don't hold on
+ * serverless, so production refuses model calls without Redis).
  */
 
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -14,12 +17,14 @@ const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TO
 export const redis = url && token ? new Redis({ url, token }) : null;
 
 type Bucket = "generate" | "review" | "share";
+// Per visitor (IP) per hour. Builds and change requests share "generate".
 const LIMITS: Record<Bucket, [number, `${number} m`]> = {
-  generate: [Number(process.env.LIMIT_GENERATE ?? 15), "10 m"],
-  review: [Number(process.env.LIMIT_REVIEW ?? 20), "10 m"],
-  share: [Number(process.env.LIMIT_SHARE ?? 30), "10 m"],
+  generate: [Number(process.env.LIMIT_GENERATE ?? 10), "60 m"],
+  review: [Number(process.env.LIMIT_REVIEW ?? 10), "60 m"],
+  share: [Number(process.env.LIMIT_SHARE ?? 30), "60 m"],
 };
-const DAILY_MODEL_CALLS = Number(process.env.LIMIT_DAILY_TOTAL ?? 1500);
+// All visitors together, per UTC day.
+const DAILY_MODEL_CALLS = Number(process.env.LIMIT_DAILY_TOTAL ?? 400);
 
 const limiters = redis
   ? (Object.fromEntries(
@@ -79,11 +84,11 @@ function codeOk(req: Request) {
 /** Throws GuardError when the request must be refused. Returns the parsed JSON body. */
 export async function guard(req: Request, bucket: Bucket, { maxBytes = 60_000, model = true } = {}) {
   if (!sameOrigin(req)) throw new GuardError(403, "bad_origin");
-  if (model && !process.env.ANTHROPIC_API_KEY) throw new GuardError(503, "not_configured");
-  // In production, refuse to spend model credits unless real limits exist:
+  if (model && !isConfigured()) throw new GuardError(503, "not_configured");
+  // In production, refuse to spend model credits unless shared limits exist:
   // memory limits are per serverless instance and barely limit anything there.
-  if (model && process.env.VERCEL_ENV === "production" && (!redis || !process.env.ACCESS_CODE?.trim())) {
-    throw new GuardError(503, "not_configured", "production needs Upstash Redis and ACCESS_CODE");
+  if (model && process.env.VERCEL_ENV === "production" && !redis) {
+    throw new GuardError(503, "not_configured", "production needs Upstash Redis for limits");
   }
   if (model && !codeOk(req)) {
     throw new GuardError(401, req.headers.get("x-access-code") ? "access_denied" : "access_required");

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { claude, FALLBACK, MODEL } from "@/server/claude";
+import { completeJson, LlmError } from "@/server/llm";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { REVIEW_SYSTEM, personaReviewMessage, safetyReviewMessage } from "@/server/prompt";
 import { parseSpec } from "@/lib/spec";
@@ -60,25 +60,29 @@ export async function POST(req: Request) {
       user = safetyReviewMessage(json, lang);
     }
 
-    const res = await claude().beta.messages.create({
-      model: MODEL,
-      max_tokens: 8000,
-      ...FALLBACK,
-      output_config: { effort: "low", format: { type: "json_schema", schema: FINDINGS_SCHEMA } },
+    const text = await completeJson({
       system: REVIEW_SYSTEM,
-      messages: [{ role: "user", content: user }],
+      user,
+      effort: "low",
+      maxTokens: 8000,
+      schema: FINDINGS_SCHEMA as unknown as Record<string, unknown>,
     });
-
-    if (res.stop_reason === "refusal") {
-      return Response.json({ code: "model_refused", message: res.stop_details?.explanation ?? "refused" }, { status: 422 });
+    let output: unknown;
+    try {
+      // Tolerate a stray code fence around the JSON.
+      output = JSON.parse(text.replace(/^\s*```(?:json)?/, "").replace(/```\s*$/, ""));
+    } catch {
+      throw new GuardError(502, "upstream");
     }
-    const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    const parsed = Findings.safeParse(JSON.parse(text));
+    const parsed = Findings.safeParse(output);
     if (!parsed.success) throw new GuardError(502, "upstream");
     return Response.json({ findings: parsed.data.findings });
   } catch (e) {
-    const status = (e as { status?: number }).status;
-    if (!(e instanceof GuardError) && status === 429) return guardResponse(new GuardError(429, "rate_limited"));
+    if (e instanceof LlmError) {
+      const map = { not_configured: 503, rate_limited: 429, refused: 422, upstream: 502 } as const;
+      const code = e.code === "refused" ? "model_refused" : e.code;
+      return guardResponse(new GuardError(map[e.code], code));
+    }
     return guardResponse(e);
   }
 }
