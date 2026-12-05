@@ -1,20 +1,56 @@
-# Health Hackathon Kit · حقيبة هاكاثون الصحة
+<h1 align="center">🧰 Health Hackathon Kit · حقيبة هاكاثون الصحة</h1>
 
-Everything a team needs besides the prototype: how to pitch it, what judges look for, how to prove the problem is real, and the Saudi rules a health product meets first.
-كل ما يحتاجه الفريق بجانب النموذج الأولي: كيف تعرضه، وماذا تبحث عنه لجنة التحكيم، وكيف تثبت أن المشكلة حقيقية، وأهم الأنظمة السعودية التي سيواجهها منتجك الصحي.
+<p align="center">
+  <strong>Everything around the prototype, from problem to pitch, for a weekend.</strong><br>
+  كل ما تحتاجه حول النموذج الأولي، من المشكلة إلى العرض، في عطلة نهاية أسبوع.
+</p>
 
-| | الملف · File | متى تستخدمه · When |
+<p align="center">
+  <a href="resources.md">Websites & tools</a> ·
+  <a href="agents/">Research agents</a> ·
+  <a href="templates/">Templates</a> ·
+  <a href="regulation/">Saudi rules</a>
+</p>
+
+---
+
+## 🗺️ The 48 hours · خارطة الـ48 ساعة
+
+| When | Do this · افعل هذا | Use |
 |---|---|---|
-| 1 | [مخطط التحقق من المشكلة · Problem validation canvas](problem-validation-canvas.md) | اليوم الأول، قبل البناء · Day 1, before building |
-| 2 | [معايير التحكيم · Judging criteria](judging-criteria.md) | أثناء البناء، لتعرف ما يهم · While building |
-| 3 | [قالب العرض التقديمي · Pitch deck template](pitch-deck.md) | قبل العرض بساعات · Hours before the pitch |
-| 4 | [هيئة الغذاء والدواء: البرمجيات الطبية · SFDA software as a medical device](regulation/sfda-samd.md) | إذا كان تطبيقك يشخّص أو يوصي أو يقيس · If your app diagnoses, recommends or measures |
-| 5 | [نظام حماية البيانات الشخصية · PDPL](regulation/pdpl.md) | إذا جمعت أي بيانات عن الأشخاص · If you collect any personal data |
-| 6 | [منصة نفيس · NPHIES](regulation/nphies.md) | إذا لمست التأمين أو المطالبات · If you touch insurance or claims |
+| **Hour 0–3** | Prove the problem is real and big | [🔎 Problem researcher](agents/problem-researcher.md) · [Numbers sites](resources.md) |
+| | Map what already exists | [🧭 Competitor scout](agents/competitor-scout.md) |
+| | Talk to 5 real people | [🎤 Interview designer](agents/interview-designer.md) |
+| **Hour 3–5** | Write it down on one page | [Problem validation canvas](templates/problem-validation-canvas.md) |
+| **Hour 5–20** | Build the prototype | [Prototype Studio](https://prototype-studio-three.vercel.app) · [Design tools](resources.md) |
+| | Check the approach works clinically | [📚 Evidence reviewer](agents/evidence-reviewer.md) |
+| | Check the rules early | [SFDA](regulation/sfda-samd.md) · [PDPL](regulation/pdpl.md) · [NPHIES](regulation/nphies.md) |
+| **Hour 20–36** | Make it a venture | [📈 Feasibility analyst](agents/feasibility-analyst.md) · [Feasibility study](templates/feasibility-study.md) · [Financial model](templates/financial-model.csv) · [Business model](templates/business-model.md) |
+| **Hour 36–46** | Build and rehearse the pitch | [Pitch deck](templates/pitch-deck.md) · [Judging criteria](judging-criteria.md) · [⚖️ Judge simulator](agents/judge-simulator.md) |
+| **Hour 46–48** | Polish: compress images, merge PDFs, QR code for your demo | [Jellykit and small tools](resources.md) |
 
-**ابدأ بالنموذج · Start with the prototype:** [Prototype Studio](https://prototype-studio-three.vercel.app) turns your spoken idea into a clickable app in seconds. It includes a patient review and a safety check that apply the rules below.
+## 📦 What's inside · المحتويات
 
-> هذه الحقيبة إرشادية وليست استشارة قانونية أو تنظيمية. الأنظمة تتحدث، فارجع دائمًا إلى المصدر الرسمي المذكور في كل ملف.
-> This kit is guidance, not legal or regulatory advice. Rules change; always check the official source linked in each file.
+**[Websites & tools](resources.md):** curated free sites for health statistics, research evidence, synthetic patient data, design, small utilities and Saudi startup support.
 
-Contributions welcome: a translation, a better example, a correction with a source. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+**[Research agents](agents/):** six copy-paste prompts that turn any AI assistant into a problem researcher, competitor scout, evidence reviewer, interview designer, feasibility analyst or a tough judge panel.
+
+**[Templates](templates/):**
+| | |
+|---|---|
+| [Problem validation canvas](templates/problem-validation-canvas.md) | 8 questions before you build |
+| [Feasibility study](templates/feasibility-study.md) | market, technical, operational, regulatory and financial, with traffic-light verdicts |
+| [Financial model](templates/financial-model.csv) | a 3-year model that opens in Excel or Google Sheets |
+| [Business model](templates/business-model.md) | nine boxes, plus the health questions judges ask |
+| [Pitch deck](templates/pitch-deck.md) | 10 slides, 3 minutes, with a live demo at its heart |
+
+**[Judging criteria](judging-criteria.md):** how teams are usually scored, and the 5 questions judges ask most.
+
+**[Saudi rules](regulation/):** one page each on SFDA software as a medical device, PDPL personal data protection, and NPHIES health-insurance exchange.
+
+---
+
+> Guidance, not legal or regulatory advice. Check official sources before you launch anything real.
+> هذه إرشادات وليست استشارة قانونية أو تنظيمية.
+
+**Contribute:** a resource that saved your team, a better agent prompt, a translation. Open a pull request. See [CONTRIBUTING.md](../CONTRIBUTING.md).

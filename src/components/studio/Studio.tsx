@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwiseIcon, ArrowClockwiseIcon, CursorClickIcon, PencilSimpleIcon, ShareNetworkIcon, ShieldCheckIcon,
-  UserFocusIcon, WarningCircleIcon, LockSimpleIcon, PlusIcon, TranslateIcon, SparkleIcon,
+  UserFocusIcon, WarningCircleIcon, ClockCounterClockwiseIcon, LockSimpleIcon, PlusIcon, TranslateIcon, SparkleIcon,
 } from "@phosphor-icons/react";
 import { Phone, type Lens } from "@/components/prototype/Phone";
 import { Icon } from "@/components/Icon";
@@ -716,15 +716,17 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                     </button>
                   ))}
                 </div>
-                <button type="button" className="s-secondary" onClick={doUndo} disabled={!undo.length || !!busy}>
+                <button type="button" className="s-secondary" onClick={doUndo} disabled={!undo.length || !!busy} aria-label={t.undo} title={t.undo}>
                   <ArrowCounterClockwiseIcon size={16} weight="bold" />
-                  {t.undo}
-                </button>                <button type="button" className="s-secondary" onClick={doRedo} disabled={!redo.length || !!busy}>
-                  <ArrowClockwiseIcon size={16} weight="bold" />
-                  {t.redo}
+                  <span className="s-btn-label">{t.undo}</span>
                 </button>
-                <button type="button" className="s-secondary" onClick={toOriginal} disabled={!original || !undo.length || !!busy}>
-                  {t.original}
+                <button type="button" className="s-secondary" onClick={doRedo} disabled={!redo.length || !!busy} aria-label={t.redo} title={t.redo}>
+                  <ArrowClockwiseIcon size={16} weight="bold" />
+                  <span className="s-btn-label">{t.redo}</span>
+                </button>
+                <button type="button" className="s-secondary" onClick={toOriginal} disabled={!original || !undo.length || !!busy} aria-label={t.original} title={t.original}>
+                  <ClockCounterClockwiseIcon size={16} weight="bold" />
+                  <span className="s-btn-label">{t.original}</span>
                 </button>
                 <button type="button" className="s-primary" onClick={share} disabled={!spec || building || busy === "share"}>
                   <ShareNetworkIcon size={17} weight="bold" />

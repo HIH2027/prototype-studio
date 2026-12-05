@@ -39,7 +39,7 @@ Each slide has a goal, what to put on it, and an example (a fictional medication
 
 ### 8 · السلامة والأنظمة · Safety and rules (15 s)
 - **الهدف · Goal:** show you're responsible: this wins clinician judges.
-- **ضع · Put:** one line each: is it a medical device under SFDA? what personal data, and how is it protected under PDPL? what is the escalation path when something is dangerous? See the [regulation one-pagers](README.md).
+- **ضع · Put:** one line each: is it a medical device under SFDA? what personal data, and how is it protected under PDPL? what is the escalation path when something is dangerous? See the [regulation one-pagers](../regulation/).
 
 ### 9 · الأثر والاستدامة · Impact and sustainability (15 s)
 - **ضع · Put:** the metric you'd move (fewer missed doses, fewer ER visits), who pays (hospital, insurer, patient, ministry), and a first pilot site.
@@ -52,6 +52,6 @@ Each slide has a goal, what to put on it, and an example (a fictional medication
 ## قبل العرض · Before you pitch
 - [ ] تدربتم على العرض كاملًا مرتين بالتوقيت · Rehearsed twice, timed.
 - [ ] رمز QR يعمل على جوال من خارج الفريق · The QR opens on a phone outside the team.
-- [ ] جهّزتم إجابات لأكثر 3 أسئلة متوقعة · Answers ready for the 3 likely questions (see [judging criteria](judging-criteria.md)).
+- [ ] جهّزتم إجابات لأكثر 3 أسئلة متوقعة · Answers ready for the 3 likely questions (see [judging criteria](../judging-criteria.md)).
 - [ ] لا بيانات مرضى حقيقية في أي شريحة أو شاشة · No real patient data anywhere.
 - [ ] كل رقم له مصدر · Every number has a source.

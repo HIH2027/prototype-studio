@@ -704,3 +704,39 @@ img.app-logo-warm { border-radius: 50%; }
   color: var(--ink);
   cursor: pointer;
 }
+
+/* ───────── iPhone and iPad ───────── */
+.s-composer.s-compact textarea { font-size: 16px; } /* under 16px, iOS zooms the page on focus */
+.s-panel-inner { padding-block-end: max(28px, env(safe-area-inset-bottom)); }
+@media (max-width: 900px) {
+  /* After a build, the phone comes first: it's what people came to see. */
+  .s-shell[data-phase="ready"] .s-stage,
+  .s-shell[data-phase="building"] .s-stage { order: -1; }
+  .s-shell[data-phase="ready"] .s-panel,
+  .s-shell[data-phase="building"] .s-panel { box-shadow: 0 -1px 0 var(--line); }
+  .s-toolbar { position: static; padding: max(12px, env(safe-area-inset-top)) 14px 8px; gap: 8px; }
+  .s-strip { padding-inline: 12px; }
+  .s-strip button { padding: 6px 10px; font-size: 13px; }
+  .s-caption, .s-persona-banner, .s-edit-banner { position: fixed; inset-block-end: max(16px, env(safe-area-inset-bottom)); z-index: 30; }
+  .s-caption { font-size: 15px; }
+}
+@media (max-width: 600px) {
+  .s-btn-label { display: none; }
+  .s-toolbar .s-secondary { inline-size: 40px; padding-inline: 0; }
+  .s-toolbar .s-seg[aria-label] { display: none; } /* lenses: the personas cover them on phones */
+  .s-tool-group { gap: 6px; }
+  .s-personas { grid-template-columns: 1fr; }
+  .s-starters { grid-template-columns: 1fr 1fr; }
+  .s-edit-banner { white-space: normal; inline-size: calc(100% - 32px); justify-content: center; text-align: center; }
+}
+/* iPad: comfortable two-column layout in landscape, phone-first stack in portrait */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .s-shell { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); }
+  .s-panel-inner { padding-inline: 22px; }
+  .s-toolbar { padding: 14px 16px; }
+}
+@media (hover: none) {
+  /* Touch screens: no hover-only affordances, bigger hit areas */
+  .s-concept[data-ready]:hover { transform: none; }
+  .s-seg button, .s-ghost { min-block-size: 40px; }
+}

@@ -44,7 +44,7 @@ Fill this in **before** building. 30 minutes here saves a weekend building the w
 …
 
 ### 8 · السلامة والبيانات · Safety and data
-> هل يشخّص أو يوصي؟ ([هيئة الغذاء والدواء](regulation/sfda-samd.md)) · ما البيانات الشخصية وهل تحتاجونها كلها؟ ([حماية البيانات](regulation/pdpl.md)) · ما مسار التصعيد عند الخطر؟
+> هل يشخّص أو يوصي؟ ([هيئة الغذاء والدواء](../regulation/sfda-samd.md)) · ما البيانات الشخصية وهل تحتاجونها كلها؟ ([حماية البيانات](../regulation/pdpl.md)) · ما مسار التصعيد عند الخطر؟
 > Does it diagnose or recommend? What personal data, and do you need all of it? What's the escalation path?
 
 …

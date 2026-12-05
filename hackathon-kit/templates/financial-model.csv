@@ -1,0 +1,16 @@
+Section,Item,Unit,Year 1,Year 2,Year 3,Notes
+Assumptions,Paying customers (e.g. clinics),count,5,20,60,Start with one pilot site and grow
+Assumptions,Price per customer per month,SAR,1500,1500,1400,Discount at scale
+Assumptions,End users per customer,count,300,300,300,Patients or staff using the app
+Revenue,Subscription revenue,SAR,90000,360000,1008000,= customers x price x 12
+Revenue,Other revenue (setup or integration fees),SAR,10000,30000,60000,One-time fees
+Revenue,Total revenue,SAR,100000,390000,1068000,
+Costs,Development team,SAR,180000,300000,420000,Salaries or contractors
+Costs,Cloud hosting in-Kingdom and AI services,SAR,12000,30000,72000,Grows with users
+Costs,SMS / notifications,SAR,6000,24000,72000,If you send messages
+Costs,Sales and pilots,SAR,30000,60000,120000,Visits and demos
+Costs,Compliance (SFDA / PDPL / security review),SAR,25000,30000,40000,Legal and audit
+Costs,Other (office and tools),SAR,15000,25000,40000,
+Costs,Total costs,SAR,268000,469000,764000,
+Result,Net (revenue - costs),SAR,-168000,-79000,304000,Break-even in Year 3 in this example
+Result,Cumulative,SAR,-168000,-247000,57000,Funding needed = lowest cumulative
