@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwiseIcon, ArrowClockwiseIcon, CursorClickIcon, PencilSimpleIcon, ShareNetworkIcon, ShieldCheckIcon,
-  UserFocusIcon, WarningCircleIcon, LockSimpleIcon, PlusIcon, TranslateIcon, InfoIcon, SparkleIcon,
+  UserFocusIcon, WarningCircleIcon, LockSimpleIcon, PlusIcon, TranslateIcon, SparkleIcon,
 } from "@phosphor-icons/react";
 import { Phone, type Lens } from "@/components/prototype/Phone";
 import { Icon } from "@/components/Icon";
@@ -439,10 +439,6 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                   t={t}
                 />
                 {error && <ErrorNote text={error} />}
-                <p className="s-note">
-                  <InfoIcon size={15} />
-                  {t.noPatientData}
-                </p>
               </div>
               <section>
                 <h2 className="s-section-title">{t.startersTitle}</h2>
