@@ -15,6 +15,13 @@ Built for health hackathons, open to every health hackathon.
 
 Prototypes are for demonstration, not clinical use. Don’t enter real patient data.
 
+## Hackathon kit · حقيبة الهاكاثون
+Beyond the studio, [`hackathon-kit/`](hackathon-kit/README.md) has what teams need around the prototype, in Arabic and English:
+- a problem-validation canvas;
+- judging criteria with the questions judges ask most;
+- a 10-slide pitch deck template;
+- one-pagers on the Saudi rules a health product meets first: SFDA software as a medical device, PDPL personal data protection, and NPHIES insurance exchange.
+
 ## How it works
 
 The model never writes code. It writes a small JSON spec (screens made of blocks such as `hero`, `field`, `list`, `chart`, `chat`, `places`) constrained to a fixed catalog. Every line it streams is validated with Zod and rendered by a hand-designed React component set, so every prototype gets the same typography, right-to-left support and contrast-checked colour themes. Shared links are re-validated before rendering and text is only ever rendered as text.

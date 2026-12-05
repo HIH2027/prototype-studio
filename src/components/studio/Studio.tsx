@@ -617,9 +617,14 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
           {phase === "compose" && (
             <div className="s-foot">
               <span>{t.madeFor}</span>
-              <a href="https://github.com/HIH2027/prototype-studio" target="_blank" rel="noreferrer" className="lat">
-                GitHub
-              </a>
+              <span style={{ display: "flex", gap: 14 }}>
+                <a href="https://github.com/HIH2027/prototype-studio/tree/master/hackathon-kit#readme" target="_blank" rel="noreferrer">
+                  {t.kit}
+                </a>
+                <a href="https://github.com/HIH2027/prototype-studio" target="_blank" rel="noreferrer" className="lat">
+                  GitHub
+                </a>
+              </span>
             </div>
           )}
         </div>
