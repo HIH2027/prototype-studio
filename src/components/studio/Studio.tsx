@@ -81,7 +81,6 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    localStorage.setItem("ps:lang", lang);
   }, [lang]);
 
   useEffect(() => {
@@ -304,7 +303,17 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 <span className="s-brand-sub">{t.brandSub}</span>
               </span>
             </button>
-            <button type="button" className="s-ghost" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+            <button
+              type="button"
+              className="s-ghost"
+              onClick={() => {
+                // Persist only on an explicit choice, so a mount-time write can never
+                // overwrite the saved preference before it is read.
+                const next = lang === "ar" ? "en" : "ar";
+                localStorage.setItem("ps:lang", next);
+                setLang(next);
+              }}
+            >
               <TranslateIcon size={17} />
               {t.language}
             </button>
@@ -392,9 +401,9 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
               </section>
 
               {building ? (
-                <div className="s-ticker">
+                <div className="s-ticker" aria-live="polite">
                   <span className="s-spinner" />
-                  {t.building} · {screens.length ? `${screens.length}` : "…"}
+                  {!meta ? t.planning : t.writingScreen.replace("{n}", String(screens.length + 1))}
                 </div>
               ) : (
                 <>
