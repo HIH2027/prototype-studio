@@ -6,7 +6,7 @@ Thank you for helping. This project is used at health hackathons, so changes sho
 
 ```bash
 npm install
-cp .env.example .env.local   # add your own OPENROUTER_API_KEY (or ANTHROPIC_API_KEY)
+cp .env.example .env.local   # add your own model provider key
 npm run dev                  # http://localhost:3000/?demo=1 works without a key
 ```
 

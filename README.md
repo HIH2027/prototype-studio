@@ -1,74 +1,103 @@
-# Prototype Studio · استوديو النماذج
+<p align="center">
+  <img src="docs/images/three-styles.png" alt="Three directions for one idea: a family app, a care-team dashboard and a patient app, each in its own design style" width="880">
+</p>
 
-**From a spoken idea to a clickable health-app prototype in about a minute.**
-Built for health hackathons, open to every health hackathon.
+<h1 align="center">Prototype Studio</h1>
 
-احكِ فكرتك الصحية بصوتك أو اكتبها، وخلال دقيقة يكون عندك نموذج تطبيق تضغط فيه وتعدّله وتشاركه مع لجنة التحكيم برمز QR.
+<p align="center">
+  <strong>Speak a health idea. Get three clickable app directions in seconds.</strong><br>
+  The open-source prototyping studio for health hackathons, Arabic-first and right-to-left done right.
+</p>
 
-## What it does
+<p align="center">
+  <a href="https://prototype-studio-three.vercel.app"><strong>Try it live →</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="hackathon-kit/">Hackathon kit</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-- **Talk, don't configure.** Describe the idea by voice (Arabic or English, mixed is fine) or text. Screens appear on a phone as Claude writes them.
-- **Edit by touching.** Switch to *Edit* and tap any text on the phone to rewrite it, or ask for a change: “add a nearby pharmacies screen”.
-- **Try it as a patient.** Pick a persona (an older woman with weak eyesight, a busy student, a pilgrim who doesn’t read Arabic, an ER nurse). The phone switches lens and a review shows where that person gets stuck.
-- **Safety check.** A clinical-safety and privacy pass that flags diagnosis-like wording, missing escalation, implausible doses and unnecessary personal data.
-- **Share and pitch.** One tap gives a short link and QR code judges can open on their own phones, plus a pitch view that tours the screens next to the problem and solution.
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0B1F3A?style=flat-square">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-0B1F3A?style=flat-square&logo=nextdotjs">
+  <img alt="Arabic and English" src="https://img.shields.io/badge/RTL-Arabic%20%2B%20English-0B1F3A?style=flat-square">
+  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-0B1F3A?style=flat-square">
+</p>
 
-Prototypes are for demonstration, not clinical use. Don’t enter real patient data.
+---
 
-## Hackathon kit · حقيبة الهاكاثون
-Beyond the studio, [`hackathon-kit/`](hackathon-kit/README.md) has what teams need around the prototype, in Arabic and English:
-- a problem-validation canvas;
-- judging criteria with the questions judges ask most;
-- a 10-slide pitch deck template;
-- one-pagers on the Saudi rules a health product meets first: SFDA software as a medical device, PDPL personal data protection, and NPHIES insurance exchange.
+Clinicians, pharmacists and students have the best ideas in a health hackathon, and the least time to build them. Prototype Studio turns a spoken or written idea into a polished, clickable phone app that judges can open on their own phones, then helps the team sharpen it and pitch it. No design tools, no code.
 
-## How it works
+احكِ فكرتك الصحية بصوتك أو اكتبها، وخلال ثوانٍ تحصل على ثلاثة اتجاهات لتطبيق تضغط فيه وتعدّله وتشاركه مع لجنة التحكيم برمز QR.
 
-The model never writes code. It writes a small JSON spec (screens made of blocks such as `hero`, `field`, `list`, `chart`, `chat`, `places`) constrained to a fixed catalog. Every line it streams is validated with Zod and rendered by a hand-designed React component set, so every prototype gets the same typography, right-to-left support and contrast-checked colour themes. Shared links are re-validated before rendering and text is only ever rendered as text.
+## ✨ What it does
 
-```
-voice / text ─▶ /api/generate ─▶ Claude (streams JSON Lines)
-                                  │  validated per screen (src/lib/spec.ts)
-                                  ▼
-                        phone renderer (src/components/prototype)
-```
+- **Three directions, not one.** Every idea comes back as three distinct concepts (for the patient, the family and the care team), each with its own name, logo, colour and design language. Pick one and the full app is built around it.
+- **Real design, not wireframes.** Hand-crafted components in three styles (calm clinical, warm and human, bold and modern) with proper Arabic typography, right-to-left layouts and contrast-checked colours.
+- **Your logo, photos and data.** Attach a logo, product photos or a CSV, and they appear in the app: the logo in the header, photos in banners and cards, your real numbers in the charts.
+- **Edit by touch or by voice.** Tap any text on the phone to rewrite it, or just ask: “add a nearby pharmacies screen”. Undo, redo, or go back to the original at any time.
+- **Step into your user's shoes.** See the app as a patient with a cataract, a pilgrim who can't read Arabic, a student who quits after three taps, or an ER nurse who only glances for three seconds. An expert review is one tap away.
+- **Ready to pitch.** A judge-style score on five criteria, the three fixes that matter most (applied in one tap), a one-minute pitch script that drives the phone screen by screen, and the questions judges are likely to ask.
+- **Share in one tap.** A short link and QR code that opens the app on any phone, a projector-friendly pitch view, and an embed mode for slides and websites.
 
-| Path | What lives there |
+<p align="center">
+  <img src="docs/images/studio.png" alt="The studio: describe your idea by voice or text, or start from a ready-made idea" width="880">
+</p>
+
+<p align="center">
+  <img src="docs/images/share.png" alt="A shared prototype with its problem, solution and audience, and a QR code to try it on a phone" width="880">
+</p>
+
+## 🧠 How it works
+
+A language model never writes free-form code here. It fills a **closed catalog of hand-designed components** (screens made of blocks like hero, stats, chart, medicine card, calendar, chat, timer and map) as structured data. Every piece is validated before it reaches the screen, and text is only ever rendered as text, so every prototype is safe to share and consistently polished, whatever the model writes.
+
+Behind it:
+- **Streaming:** screens appear one by one as they are generated.
+- **Memory:** repeated ideas and identical requests are served instantly from a cache, and similar past ideas are recalled so new directions don't repeat.
+- **Clinical guardrails:** guidance instead of diagnosis, an escalation path where there's real danger, and plausible doses and values.
+
+| | |
 |---|---|
-| `src/lib/spec.ts` | The spec schema: block catalog, themes, icons |
-| `src/server/prompt.ts` | Design, clinical-safety and language rules given to the model |
-| `src/components/prototype/` | The phone and every block type, plus its CSS |
-| `src/lib/themes.ts` | Colour themes; `node scripts/check-contrast.mjs` verifies WCAG contrast |
-| `src/server/guard.ts` | Same-origin check, optional access code, rate limits |
+| `src/lib/spec.ts` | The component catalog and its validation |
+| `src/components/prototype/` | The phone, every block and the three design styles |
+| `src/server/` | Model prompts, streaming, memory, limits and storage |
+| `hackathon-kit/` | Everything teams need around the prototype |
 
-## Run it
+## 🚀 Quick start
 
 ```bash
+git clone https://github.com/HIH2027/prototype-studio.git
+cd prototype-studio
 npm install
-cp .env.example .env.local   # then add OPENROUTER_API_KEY (or ANTHROPIC_API_KEY)
+cp .env.example .env.local   # add your model provider key
 npm run dev
 ```
 
-Open <http://localhost:3000>. Add `?demo=1` to load a sample prototype without calling the API.
+Open <http://localhost:3000>. Add `?demo=1` to explore a sample app without any key.
 
-### Configuration
+Configuration lives in [`.env.example`](.env.example): a model provider key, an optional event access code, usage limits, and a Redis store for production (shared limits, short share links and uploaded images).
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` | one of them | Model provider. OpenRouter is used when both are set |
-| `LLM_MODEL` | no | Defaults to Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) |
-| `ACCESS_CODE` | no | Require an event code before anyone can generate; empty means public |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | in production | Upstash Redis: shared rate limits and short share links |
-| `LIMIT_GENERATE`, `LIMIT_REVIEW`, `LIMIT_SHARE`, `LIMIT_DAILY_TOTAL` | no | Per visitor per hour (10 / 10 / 30) and all visitors per day (400) |
+### Host it for your hackathon
 
-### Host it for your own hackathon
+Prototype Studio is a standard Next.js app. Deploy it to Vercel or any Node host, connect a Redis store, add your model key, and optionally set an access code for your participants. Per-visitor and daily limits keep costs predictable; a full session typically costs well under a cent.
 
-Deploy to Vercel, add the Upstash Redis integration from the Vercel Marketplace, and set `OPENROUTER_API_KEY`. Optionally set `ACCESS_CODE` and share it with your participants. In production the studio refuses to call the model until Redis is configured, so per-visitor and daily limits always hold. Also set a credit limit on the OpenRouter key itself as a hard ceiling.
+## 🧰 Health Hackathon Kit
 
-## Contributing
+The repo also ships a practical [hackathon kit](hackathon-kit/) on a 48-hour roadmap:
 
-Contributions are welcome, especially from hackathon participants. See [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions: a new block type, a new persona, a starter idea, a translation, or a fix to a prototype that rendered badly.
+- **[Websites & tools](hackathon-kit/resources.md):** curated free resources for health statistics, research evidence, synthetic patient data, design, small utilities and Saudi startup support.
+- **[Research agents](hackathon-kit/agents/):** six copy-paste prompts that turn any AI assistant into a problem researcher, competitor scout, evidence reviewer, interview designer, feasibility analyst or a tough judge panel.
+- **[Templates](hackathon-kit/templates/):** feasibility study, 3-year financial model, business model, problem-validation canvas and a 10-slide pitch deck.
+- **[Saudi rules in one page each](hackathon-kit/regulation/):** SFDA software as a medical device, PDPL personal data protection, and NPHIES.
 
-## License
+## 🤝 Contributing
 
-MIT
+Contributions are very welcome, especially from hackathon participants. Good first contributions: a starter idea, a patient persona, a colour theme, a new component, a translation, or a resource for the kit. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## ⚖️ Responsible use
+
+Prototypes are for demonstration and learning, not clinical use. Don't enter real patient data, and check the official regulations before building anything real.
+
+## 📄 License
+
+[MIT](LICENSE)
