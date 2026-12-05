@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 1500) : "";
     if (prompt.length < 12) return guardResponse(new GuardError(400, "too_short"));
     user = createUserMessage(prompt, lang);
-    effort = "medium";
+    effort = process.env.BUILD_EFFORT === "medium" ? "medium" : "low";
   }
 
   const enc = new TextEncoder();

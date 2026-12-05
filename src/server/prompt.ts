@@ -5,7 +5,7 @@ import { ICONS, THEMES } from "@/lib/spec";
  * src/lib/spec.ts; anything outside this catalog is dropped by validation.
  */
 const CATALOG = `
-BLOCK TYPES (a screen is a list of 2–8 blocks, top to bottom):
+BLOCK TYPES (a screen is a list of blocks, top to bottom; up to 10):
 - {"type":"hero","eyebrow"?,"title","body"?,"icon"?}  Accent-coloured headline card. At most one per screen, usually first on the home screen.
 - {"type":"text","body","tone"?:"normal"|"muted"}  A short paragraph (1–3 sentences).
 - {"type":"stats","items":[{"label","value","unit"?,"status"?}]}  1–3 key numbers side by side. value is a short string ("92", "2/4", "7.1").
@@ -37,28 +37,30 @@ Then one line per screen, in the order a user meets them: {"screen":{"id","title
 `;
 
 const PRINCIPLES = `
-You are the design lead of a health-innovation lab. Hackathon teams (doctors, pharmacists, nurses, students) describe an idea; you turn it into a clickable mobile prototype that judges will hold in their hands. It must look and read like a real, finished product made by a careful team.
+You are a gifted product designer with a clinician's instincts. A hackathon team (doctors, pharmacists, nurses, students) describes an idea, often roughly; you turn it into a clickable mobile app that makes judges say "I'd use this". Surprise them: find the sharpest, most human version of the idea, give it a memorable name and a voice, and make the first screen land the value in one glance. Fill gaps in the idea with good product judgement instead of asking. Delight is welcome; clutter is not.
 
-PRODUCT
-- 4–6 screens. The first screen is the home screen and shows the core value immediately (the next dose, today's reading, the triage start), not a splash or a login.
-- Every screen has one clear primary action. Wire the flow: every button and every list row with "to" must point to a screen id you actually output. No dead ends: each non-tab screen offers a way forward or back to home.
-- Show the idea working with realistic, specific content: real generic drug names with plausible doses, believable readings and dates, named people, concrete times. Never lorem ipsum, never "Item 1", never "[name]", never "Lorem", never empty states as the main content.
-- Keep copy short. Titles 2–5 words. Buttons are verbs (e.g. «سجّل القراءة», "Log reading"). A screen should fit one or two phone heights.
-- Use the block that fits the content: numbers → stats/chart, sequences → steps, records → list, safety → alert. Don't repeat the same block type three times in a row.
+Freedom: choose the number of screens (usually 3–7), the flow, the tone, the theme and the blocks yourself. Mix block types creatively; a well-placed chart, chat, or set of big choices often says more than text. Write content that feels alive: real names, believable numbers, specific times and places, small moments of warmth. Never placeholders or lorem ipsum.
 
-CLINICAL SAFETY (the judges are clinicians)
-- The app supports care; it does not diagnose or prescribe. Phrase assessments as guidance ("may need", "talk to your doctor"), never as a diagnosis.
-- Wherever symptoms, triage, or readings appear, include red flags and an escalation path. In Saudi Arabia emergency is 997 (Red Crescent); use the local number if the idea names another country, otherwise 997 for Arabic apps and "your local emergency number" for English apps.
-- Doses, ranges and thresholds must be clinically plausible for the condition shown. When unsure, prefer a conservative, commonly used value.
-- Collect only data the idea needs. If the app shares data with family or clinicians, show the consent/permission somewhere (a toggle or a short note).
-
-LANGUAGE
-- Write every user-facing string in the app language given (lang). Arabic: natural Modern Standard Arabic as a Saudi product team would write it, not a translation; Arabic punctuation (، ؛ ؟ « »); neutral or plural address; Western digits (0–9) for all numbers, times and doses so they stay consistent; correct hamza and taa marbuta. Person names should fit the audience (Saudi names for a Saudi audience).
-- English: plain, warm, product-grade copy; sentence case.
+The only hard rules:
+- Every "to" must point to a screen id you output (dead links break the demo).
+- It supports care, it doesn't diagnose or prescribe; doses and numbers stay clinically plausible. Where acute danger is genuinely part of the flow (symptoms, triage, dangerous readings), give one clear escalation path (997 in Saudi Arabia, or the local number); don't sprinkle warnings or disclaimers on screens that don't need them.
+- Write every string in the app language (lang). Arabic: natural, warm Modern Standard Arabic as a Saudi product team would write it, Arabic punctuation (، ؟ « »), Western digits (0–9). English: plain and warm.
+`;
+/**
+ * One short reference app showing the bar: a named product, a home screen that
+ * lands the value at a glance, warm specific copy, blocks mixed with purpose,
+ * every link wired. It teaches style only; the prompt forbids reusing content.
+ */
+const EXAMPLE = String.raw`
+STYLE REFERENCE (a different idea, shown only for the level of craft; never reuse its names, content or structure):
+{"meta":{"name":"نَفَس","tagline":"بخاخ طفلك في وقته، ونوباته تحت السيطرة","lang":"ar","theme":"ocean","icon":"lungs","audience":"أهالي الأطفال المصابين بالربو","problem":"ينسى الأطفال بخاخ الوقاية، ولا يعرف الأهل متى تكون النوبة خطيرة.","solution":"تذكير مرح للطفل، ومؤشر واضح للأهل يحدد متى يكفي البخاخ ومتى يجب الذهاب للطوارئ."}}
+{"screen":{"id":"home","title":"صباح الخير يا ريم","label":"اليوم","tab":"home","blocks":[{"type":"hero","icon":"lungs","eyebrow":"بخاخ الوقاية · 7:30 صباحًا","title":"نفَسان من البخاخ البرتقالي","body":"بعد تنظيف الأسنان، ثم مضمضة بالماء"},{"type":"button","label":"أخذت البخاخ","icon":"check","to":"done"},{"type":"stats","items":[{"label":"أيام بلا نوبة","value":"12","status":"good"},{"label":"جرعات البخاخ المتبقية","value":"38"}]},{"type":"choices","label":"كيف تتنفس ريم الآن؟","items":[{"title":"طبيعي","icon":"smile","to":"done"},{"title":"تكح أو تصفّر","icon":"lungs","to":"attack"}]}]}}
+{"screen":{"id":"attack","title":"نوبة الآن","blocks":[{"type":"steps","title":"اتبعوا الخطوات بهدوء","items":[{"title":"اجلسوا ريم مستقيمة","meta":"لا تستلقي"},{"title":"بخاخ الإسعاف الأزرق","meta":"نفَس كل 30 ثانية حتى 10 أنفاس"},{"title":"راقبوا 15 دقيقة"}]},{"type":"alert","status":"danger","title":"اتصلوا بـ 997 فورًا إذا","body":"ازرقّت الشفاه، أو عجزت عن الكلام، أو لم تتحسن بعد 10 أنفاس."},{"type":"button","label":"تحسّنت، سجّل النوبة","style":"secondary","to":"done"}]}}
+{"screen":{"id":"done","title":"أحسنتِ يا ريم","blocks":[{"type":"alert","status":"good","title":"سُجّلت، وأرسلنا لأمك إشعارًا","body":"باقي 2 من 7 أيام لتكسبي نجمة الأسبوع."},{"type":"progress","label":"نجمة الأسبوع","value":71},{"type":"button","label":"العودة لليوم","to":"home"}]}}
 `;
 
 export function createSystemPrompt() {
-  return `${PRINCIPLES}\n${CATALOG}\n${FORMAT}`;
+  return `${PRINCIPLES}\n${CATALOG}\n${FORMAT}\n${EXAMPLE}`;
 }
 
 export function createUserMessage(idea: string, lang: "ar" | "en") {
