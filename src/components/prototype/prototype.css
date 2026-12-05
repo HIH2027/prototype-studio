@@ -809,3 +809,34 @@ button.p-med { cursor: pointer; }
 [data-style="bold"] .p-list-icon, [data-style="bold"] .p-med-icon { border-radius: 6px; background: var(--p-accent); color: var(--p-on-accent); }
 [data-style="bold"] .p-chart-last strong, [data-style="bold"] .p-timer-time { font-weight: 800; }
 [data-style="bold"] .p-tabs button[aria-current="page"] { color: var(--p-ink); font-weight: 700; }
+/* Persona simulations */
+.p-device[data-lens="noread"] .p-scroll :is(p, span, strong, small, h1, h2, h3, label, legend, figcaption, li, button, input, textarea),
+.p-device[data-lens="noread"] .p-appbar h1,
+.p-device[data-lens="noread"] .p-tabs span {
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px color-mix(in oklab, currentColor 75%, transparent);
+}
+.p-device[data-lens="noread"] .p-input::placeholder { color: transparent; }
+.p-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  text-align: center;
+  background: color-mix(in oklab, var(--p-bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border: 0;
+  font: inherit;
+  color: var(--p-ink);
+  animation: p-rise 0.25s ease both;
+}
+.p-overlay strong { font-family: var(--p-head); font-size: 22px; font-weight: 600; }
+.p-overlay p { font-size: 15px; line-height: 1.7; color: var(--p-ink-soft); max-inline-size: 26ch; }
+.p-overlay .p-btn { inline-size: auto; padding-inline: 22px; }
+.p-overlay-glance { cursor: pointer; background: color-mix(in oklab, var(--p-ink) 70%, transparent); backdrop-filter: blur(14px); color: #fff; }
+.p-overlay-glance p { color: rgba(255, 255, 255, 0.8); }

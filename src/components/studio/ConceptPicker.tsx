@@ -4,6 +4,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { Phone } from "@/components/prototype/Phone";
 import { SkeletonBlocks } from "@/components/prototype/Phone";
 import { PhoneFit } from "./PhoneFit";
+import { AppLogo } from "@/components/AppLogo";
 import { THEME_TOKENS, themeVars } from "@/lib/themes";
 import type { Copy, UiLang } from "@/lib/i18n";
 import type { Concept } from "@/lib/spec";
@@ -39,7 +40,10 @@ export function ConceptPicker({
                     </span>
                     <span className="s-tag s-tag-soft">{t[`style_${c.meta.style}` as keyof Copy]}</span>
                   </span>
-                  <h3 dir="auto">{c.meta.name}</h3>
+                  <span className="s-concept-name">
+                    <AppLogo meta={c.meta} size={34} />
+                    <h3 dir="auto">{c.meta.name}</h3>
+                  </span>
                   <p dir="auto">{c.why}</p>
                 </>
               ) : (

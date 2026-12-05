@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { Phone, type Lens } from "@/components/prototype/Phone";
 import { Icon } from "@/components/Icon";
+import { AppLogo } from "@/components/AppLogo";
 import { Composer } from "./Composer";
 import { PhoneFit } from "./PhoneFit";
 import { ShareDialog } from "./ShareDialog";
@@ -499,9 +500,13 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
           ) : (
             <>
               <section className="s-app-head">
-                <span className="s-app-mark" style={{ background: theme.accent }}>
-                  {meta ? <Icon name={meta.icon} size={24} weight="fill" /> : <span className="s-spinner" />}
-                </span>
+                {meta ? (
+                  <AppLogo meta={meta} size={48} />
+                ) : (
+                  <span className="s-app-mark" style={{ background: theme.accent }}>
+                    <span className="s-spinner" />
+                  </span>
+                )}
                 <div style={{ minInlineSize: 0 }}>
                   <h1 className="s-app-name" dir="auto">{meta?.name ?? t.building}</h1>
                   {meta?.tagline && <p className="s-app-tag" dir="auto">{meta.tagline}</p>}
@@ -583,10 +588,16 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                           aria-pressed={persona === p.id}
                           disabled={busy === "review"}
                           onClick={() => {
-                            setPersona(p.id);
-                            setLens(p.lens);
+                            // Step into the app as this person; the expert analysis is opt-in.
+                            if (persona === p.id) {
+                              setPersona(null);
+                              setLens("none");
+                            } else {
+                              setPersona(p.id);
+                              setLens(p.lens);
+                            }
                             setFindings(null);
-                            review("persona", p.id);
+                            setMode("use");
                           }}
                         >
                           <strong>{p.name[lang]}</strong>
@@ -594,6 +605,12 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                         </button>
                       ))}
                     </div>
+                    {persona && !findings && busy !== "review" && (
+                      <button type="button" className="s-secondary" style={{ alignSelf: "flex-start" }} onClick={() => review("persona", persona)}>
+                        <SparkleIcon size={15} weight="fill" />
+                        {t.showAnalysis}
+                      </button>
+                    )}
                     {busy === "review" && (
                       <div className="s-ticker">
                         <span className="s-spinner" />
@@ -754,12 +771,33 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 )}
               </nav>
             </div>
+            {persona && !caption && (() => {
+              const p = PERSONAS.find((x) => x.id === persona);
+              return p ? (
+                <div className="s-persona-banner" role="status">
+                  <UserFocusIcon size={18} weight="bold" />
+                  <span>
+                    <strong>{t.youAre.replace("{name}", p.name[lang])}</strong>
+                    <small>{p.experience[lang]}</small>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPersona(null);
+                      setLens("none");
+                    }}
+                  >
+                    {t.exitPersona}
+                  </button>
+                </div>
+              ) : null;
+            })()}
             {caption && (
               <div className="s-caption" dir="auto" aria-live="polite">
                 {caption}
               </div>
             )}
-            {mode === "edit" && !building && !caption && (
+            {mode === "edit" && !building && !caption && !persona && (
               <div className="s-edit-banner">
                 <PencilSimpleIcon size={15} weight="bold" />
                 {t.editHint}

@@ -3,12 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppSpec, Screen } from "@/lib/spec";
 import { themeVars } from "@/lib/themes";
+import { AppLogo } from "@/components/AppLogo";
 import { Icon } from "@/components/Icon";
 import { BlockView } from "./Blocks";
 import { ProtoCtx, Txt, type Path } from "./context";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
-export type Lens = "none" | "large" | "lowvision";
+/**
+ * How the phone simulates a person: large text, a cataract, someone who can't
+ * read the language, an impatient user who quits after 3 taps, or a nurse who
+ * only glances at the screen for 3 seconds at a time.
+ */
+export type Lens = "none" | "large" | "lowvision" | "noread" | "impatient" | "glance";
 
 type Props = {
   spec: AppSpec;
@@ -37,6 +43,15 @@ export function Phone({
 }: Props) {
   const [history, setHistory] = useState<string[]>([]);
   const [nudge, setNudge] = useState(0);
+  const [taps, setTaps] = useState(0);
+  const [hidden, setHidden] = useState(false);
+  const [lensFor, setLensFor] = useState(lens);
+  // Reset a simulation whenever the lens changes (adjusting state during render).
+  if (lensFor !== lens) {
+    setLensFor(lens);
+    setTaps(0);
+    setHidden(false);
+  }
   const scrollRef = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => new Set(spec.screens.map((s) => s.id)), [spec.screens]);
   const index = Math.max(0, spec.screens.findIndex((s) => s.id === screenId));
@@ -49,12 +64,22 @@ export function Phone({
     scrollRef.current?.scrollTo({ top: 0 });
   }, [screenId]);
 
+  // Glance: the screen is visible for 3 seconds, then the nurse looks away.
+  useEffect(() => {
+    if (lens !== "glance" || hidden) return;
+    const id = setTimeout(() => setHidden(true), 3000);
+    return () => clearTimeout(id);
+  }, [lens, hidden, screenId]);
+
+  const quit = lens === "impatient" && taps > 3;
+
   const navigate = (to?: string) => {
     if (!to || !ids.has(to)) {
       setNudge((n) => n + 1); // dead link: shake gently instead of failing silently
       return;
     }
     if (to === screenId) return;
+    if (lens === "impatient") setTaps((n) => n + 1);
     setHistory((h) => [...h, screenId]);
     onScreenChange(to);
   };
@@ -105,9 +130,7 @@ export function Phone({
                 <BackIcon size={22} weight="bold" />
               </button>
             ) : (
-              <span className="p-appmark">
-                <Icon name={spec.icon} size={18} weight="fill" />
-              </span>
+              <AppLogo meta={spec} size={36} />
             )}
             <div className="p-appbar-title">
               {screen ? (
@@ -141,6 +164,7 @@ export function Phone({
                   type="button"
                   aria-current={s.id === screenId ? "page" : undefined}
                   onClick={() => {
+                    if (lens === "impatient" && s.id !== screenId) setTaps((n) => n + 1);
                     setHistory([]);
                     onScreenChange(s.id);
                   }}
@@ -150,6 +174,21 @@ export function Phone({
                 </button>
               ))}
             </nav>
+          )}
+          {quit && (
+            <div className="p-overlay" role="alert">
+              <strong>{rtl ? "غادر التطبيق" : "He left the app"}</strong>
+              <p>{rtl ? "احتاج أكثر من 3 ضغطات ولم يصل لما يريد." : "It took more than 3 taps to get what he wanted."}</p>
+              <button type="button" className="p-btn p-btn-secondary" onClick={() => setTaps(0)}>
+                {rtl ? "حاول مرة أخرى" : "Try again"}
+              </button>
+            </div>
+          )}
+          {lens === "glance" && hidden && (
+            <button type="button" className="p-overlay p-overlay-glance" onClick={() => setHidden(false)}>
+              <strong>{rtl ? "انشغلت بمريض آخر" : "Busy with another patient"}</strong>
+              <p>{rtl ? "اضغط لتنظر 3 ثوانٍ" : "Tap to glance for 3 seconds"}</p>
+            </button>
           )}
           {!bare && <span className="p-homebar" aria-hidden="true" />}
         </div>

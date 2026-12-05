@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { Phone } from "@/components/prototype/Phone";
-import { Icon } from "@/components/Icon";
+import { AppLogo } from "@/components/AppLogo";
 import { PhoneFit } from "./PhoneFit";
 import { THEME_TOKENS } from "@/lib/themes";
 import { UI } from "@/lib/i18n";
@@ -67,9 +67,7 @@ export function SharedView({ spec, pitch }: { spec: AppSpec; pitch: boolean }) {
     <div className={`x-shared${pitch ? " x-pitch" : ""}`}>
       <section className="x-copy">
         <div className="x-app">
-          <span className="x-mark" style={{ background: theme.accent }}>
-            <Icon name={spec.icon} size={pitch ? 30 : 24} weight="fill" />
-          </span>
+          <AppLogo meta={spec} size={pitch ? 72 : 56} />
           <div>
             <h1>{spec.name}</h1>
             {spec.tagline && <p className="x-tag">{spec.tagline}</p>}

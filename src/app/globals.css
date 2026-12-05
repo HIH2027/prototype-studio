@@ -633,3 +633,36 @@ button { font: inherit; color: inherit; }
   animation: p-rise 0.3s var(--ease) both;
 }
 [dir="rtl"] .s-caption { translate: 50% 0; }
+
+/* ───────── Generated app logo ───────── */
+.app-logo { position: relative; display: inline-grid; place-items: center; flex: none; }
+.app-logo svg { position: absolute; inset: 0; }
+.app-logo-glyph { position: relative; display: grid; place-items: center; }
+img.app-logo { border-radius: 22%; }
+img.app-logo-warm { border-radius: 50%; }
+.s-concept-name { display: flex; align-items: center; gap: 10px; }
+.s-concept-name h3 { margin: 0; }
+
+/* Persona banner on the stage */
+.s-persona-banner {
+  position: absolute;
+  inset-block-end: 20px;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 18px;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: var(--shadow-pop);
+  max-inline-size: calc(100% - 32px);
+  animation: p-rise 0.3s var(--ease) both;
+}
+[dir="rtl"] .s-persona-banner { translate: 50% 0; padding: 10px 16px 10px 10px; }
+.s-persona-banner span { display: flex; flex-direction: column; line-height: 1.45; min-inline-size: 0; }
+.s-persona-banner strong { font-size: 14.5px; font-weight: 600; }
+.s-persona-banner small { font-size: 12.5px; opacity: 0.8; }
+.s-persona-banner button { flex: none; border: 0; border-radius: 999px; padding: 7px 14px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+.s-persona-banner button:hover { background: rgba(255, 255, 255, 0.24); }
