@@ -13,6 +13,7 @@ import { PhoneFit } from "./PhoneFit";
 import { ShareDialog } from "./ShareDialog";
 import { ConceptPicker } from "./ConceptPicker";
 import { PitchPanel } from "./PitchPanel";
+import { useAttachments } from "./Attachments";
 import { UI, type UiLang } from "@/lib/i18n";
 import { STARTERS } from "@/lib/starters";
 import { PERSONAS } from "@/lib/personas";
@@ -111,6 +112,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
   }
 
   const headers = useCallback((): Record<string, string> => (code ? { "x-access-code": code } : {}), [code]);
+  const att = useAttachments({ t, lang, headers, onError: (e) => explain(e) });
 
   function explain(e: unknown) {
     if (e instanceof DOMException && e.name === "AbortError") return;
@@ -129,7 +131,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
   }
 
   /** Step 1: three different directions for the idea, streamed into the picker. */
-  async function explore(prompt: string) {
+  async function explore(prompt: string, fresh = false) {
     const text = prompt.trim();
     if (text.length < 12) return setError(t.errorShort);
     setError(null);
@@ -143,7 +145,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     try {
       await streamEvents(
         "/api/concepts",
-        { prompt: text, lang },
+        { prompt: text, lang, fresh, ...att.payload },
         (ev) => {
           if (ev.type === "concept") {
             got++;
@@ -185,7 +187,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     try {
       await streamEvents(
         "/api/generate",
-        { mode: "create", prompt: text, lang, concept },
+        { mode: "create", prompt: text, lang, concept, ...att.payload },
         (ev) => {
           if (ev.type === "meta") setMeta(ev.meta);
           else if (ev.type === "next") setNext(ev.items);
@@ -201,6 +203,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
       if (!got) throw new ApiError("empty", "");
       if (before) setUndo((u) => [...u.slice(-29), before]); setRedo([]);
       setLog([{ kind: "build", text }]);
+      att.clear();
       setOriginal(null); setRedo([]);
       setPhase("ready");
     } catch (e) {
@@ -225,7 +228,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     try {
       await streamEvents(
         "/api/generate",
-        { mode: "edit", instruction: text, spec: before, lang, focus: screenId },
+        { mode: "edit", instruction: text, spec: before, lang, focus: screenId, ...att.payload },
         (ev) => {
           if (ev.type === "meta") setMeta(ev.meta);
           else if (ev.type === "next") setNext(ev.items);
@@ -259,6 +262,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
       setUndo((u) => [...u.slice(-29), before]); setRedo([]);
       setOriginal((o) => o ?? before);
       setLog((l) => [...l, { kind: "change", text }]);
+      att.clear();
       setChange("");
       setFindings(null);
       setSafety(null);
@@ -441,7 +445,9 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                   value={idea}
                   onChange={setIdea}
                   onSubmit={() => explore(idea)}
-                  busy={busy === "explore" || busy === "build"}
+                  busy={busy === "explore" || busy === "build" || att.uploading}
+                  tools={att.button}
+                  attachments={att.chips}
                   placeholder={t.placeholder}
                   submitLabel={t.build}
                   busyLabel={t.building}
@@ -479,7 +485,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
               )}
               {error && <ErrorNote text={error} />}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" className="s-secondary" disabled={busy === "explore"} onClick={() => explore(idea)}>
+                <button type="button" className="s-secondary" disabled={busy === "explore"} onClick={() => explore(idea, true)}>
                   <ArrowClockwiseIcon size={16} weight="bold" />
                   {t.moreConcepts}
                 </button>
@@ -525,7 +531,9 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                       value={change}
                       onChange={setChange}
                       onSubmit={() => applyChange(change)}
-                      busy={busy === "change"}
+                      busy={busy === "change" || att.uploading}
+                      tools={att.button}
+                      attachments={att.chips}
                       compact
                       placeholder={t.changePlaceholder}
                       submitLabel={t.apply}

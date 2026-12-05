@@ -24,6 +24,8 @@ BLOCK TYPES (a screen is a list of blocks, top to bottom; up to 10):
 - {"type":"calendar","title"?,"days":[{"label","date","status"?,"note"?}],"selected"?}  A week strip (5–7 days: short day name + date). "note" shows under the strip when a day is tapped.
 - {"type":"medcard","name","dose","time"?,"note"?,"status"?,"icon"?,"to"?}  One medicine as a rich card (name, dose, time). Use instead of a list row when a medicine is the focus.
 - {"type":"onboarding","slides":[{"title","body"?,"icon"?}],"cta"?,"to"?}  2–4 welcome slides with a final button. Only on a first-run/welcome screen.
+- {"type":"image","asset","alt"?,"shape":"wide"|"square"|"round","caption"?}  One of the TEAM'S uploaded images (only if they gave you images). "asset" must be one of their image ids.
+- Team images can also go in "hero.image" (a photo banner on top of the hero) and in list items as "image" (thumbnail), and a logo goes in meta "logo".
 - {"type":"timer","label","seconds","pattern"?,"caption"?}  A live countdown ring, e.g. breathing (pattern "Inhale 4 · Exhale 6"), exercise, or waiting time.
 
 "status" anywhere is one of good|info|warning|danger. "icon" is one of: ${ICONS.join(", ")}.
@@ -31,7 +33,7 @@ BLOCK TYPES (a screen is a list of blocks, top to bottom; up to 10):
 
 const FORMAT = `
 OUTPUT FORMAT: JSON Lines. One JSON object per line, nothing else: no prose, no markdown, no code fences. Inside text values never use the " character; quote with « » (Arabic) or ‘ ’ (English).
-Line 1: {"meta":{"name","tagline","lang","theme","style","icon","audience","problem","solution"}}
+Line 1: {"meta":{"name","tagline","lang","theme","style","icon","logo"?,"audience","problem","solution"}}
 Then one line per screen, in the order a user meets them: {"screen":{"id","title","label"?,"tab"?,"blocks":[...]}}
 - "id": short lowercase slug, letters/digits/hyphens (home, log, family, doctor-message).
 - "label": 1–2 word name for the tab bar and the screen list.
@@ -108,11 +110,16 @@ export function conceptUserMessage(
   idea: string,
   lang: "ar" | "en",
   slots: { lens: string; style: string; theme: string }[],
+  avoid: { name: string; angle: string }[] = [],
 ) {
   const plan = slots
     .map((s, i) => `Concept ${i + 1}: lens "${s.lens}" (designed mainly for the ${s.lens}), style "${s.style}", theme "${s.theme}".`)
     .join("\n");
-  return `App language (lang): ${lang}\n\nThe team's idea:\n<idea>\n${idea}\n</idea>\n\nPropose three different directions for it:\n${plan}\nIf a lens truly cannot fit this idea, choose the closest different audience yourself and set "lens" accordingly. Output only the three JSON Lines.`;
+  return `App language (lang): ${lang}\n\nThe team's idea:\n<idea>\n${idea}\n</idea>\n\nPropose three different directions for it:\n${plan}\nIf a lens truly cannot fit this idea, choose the closest different audience yourself and set "lens" accordingly.${
+    avoid.length
+      ? `\n\nOther teams already got these directions for similar ideas. Do NOT reuse these names, and find different angles:\n${avoid.map((a) => `- ${a.name}: ${a.angle}`).join("\n")}`
+      : ""
+  } Output only the three JSON Lines.`;
 }
 
 export function buildFromConceptMessage(idea: string, conceptJson: string, lang: "ar" | "en") {
@@ -128,4 +135,29 @@ export function pitchMessage(specJson: string, idea: string, lang: "ar" | "en") 
 2. "fixes": the 3 changes that would raise the score most before the pitch. "title" is under 8 words; "request" is the exact change request the team would type into the studio (one sentence, imperative, refers to real screens), written in the same language as everything else.
 3. "script": a 60-second spoken pitch (about 130–150 words in total) split into 5–7 lines. Each line is what the presenter says while the phone shows the screen in "screenId" (use only screen ids from the app; open with the problem and a person, demo the core flow, end with impact and the ask). Natural, confident, no buzzwords.
 4. "questions": the 3 questions judges are most likely to ask about THIS app, each with a strong 1–2 sentence answer.`;
+}
+
+/**
+ * The team's own material: uploaded images (by our ids, with a short
+ * description) and pasted or uploaded data. Appended to build, concept and
+ * change requests.
+ */
+export function attachmentsBlock(
+  assets: { id: string; role: string; description: string }[],
+  data: string,
+) {
+  const parts: string[] = [];
+  if (assets.length) {
+    parts.push(
+      `The team uploaded these images. Use each one where it fits best, referencing it ONLY by its id: a "logo" goes in meta "logo"; photos go in a hero "image", an "image" block or list item thumbnails.\n${assets
+        .map((a) => `- ${a.id} (${a.role}): ${a.description || "no description"}`)
+        .join("\n")}`,
+    );
+  }
+  if (data.trim()) {
+    parts.push(
+      `The team provided this data. Build the screens around it: use the real values in charts, stats and lists exactly as given (don't invent or round numbers), and pick the right chart for it.\n<data>\n${data.trim()}\n</data>`,
+    );
+  }
+  return parts.length ? `\n\n${parts.join("\n\n")}` : "";
 }

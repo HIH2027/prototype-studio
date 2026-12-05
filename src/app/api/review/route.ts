@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { completeJson, LlmError } from "@/server/llm";
 import { guard, guardResponse, GuardError } from "@/server/guard";
+import { cacheKey, getCached, setCached } from "@/server/memory";
 import { REVIEW_SYSTEM, personaReviewMessage, safetyReviewMessage } from "@/server/prompt";
 import { parseSpec } from "@/lib/spec";
 import { PERSONAS } from "@/lib/personas";
@@ -50,6 +51,10 @@ export async function POST(req: Request) {
     if (!spec) throw new GuardError(400, "bad_spec");
     const lang = body.lang === "en" ? "en" : "ar";
     const json = JSON.stringify(spec);
+    // The same app and the same reviewer get the same findings: no second model call.
+    const key = cacheKey("review", lang, body.kind, body.persona ?? "", spec);
+    const hit = await getCached<{ findings: unknown[] }>(key);
+    if (hit) return Response.json(hit);
 
     let user: string;
     if (body.kind === "persona") {
@@ -76,6 +81,7 @@ export async function POST(req: Request) {
     }
     const parsed = Findings.safeParse(output);
     if (!parsed.success) throw new GuardError(502, "upstream");
+    await setCached(key, { findings: parsed.data.findings }, 7);
     return Response.json({ findings: parsed.data.findings });
   } catch (e) {
     if (e instanceof LlmError) {

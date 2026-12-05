@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { MicrophoneIcon, StopIcon, ArrowUpIcon, ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { useSpeech } from "@/lib/useSpeech";
 import type { Copy, UiLang } from "@/lib/i18n";
@@ -16,6 +16,8 @@ export function Composer({
   busyLabel,
   lang,
   t,
+  tools,
+  attachments,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -27,6 +29,10 @@ export function Composer({
   busyLabel: string;
   lang: UiLang;
   t: Copy;
+  /** Extra buttons in the bar, next to the microphone (e.g. attach). */
+  tools?: ReactNode;
+  /** Attachment chips shown between the text and the bar. */
+  attachments?: ReactNode;
 }) {
   const valueRef = useRef(value);
   useLayoutEffect(() => {
@@ -66,7 +72,9 @@ export function Composer({
         }}
         dir="auto"
       />
+      {attachments}
       <div className="s-composer-bar">
+        <span className="s-composer-tools">
         {speech.supported ? (
           <button
             type="button"
@@ -80,9 +88,9 @@ export function Composer({
             </span>
             {speech.listening ? t.stop : t.speak}
           </button>
-        ) : (
-          <span />
-        )}
+        ) : null}
+        {tools}
+        </span>
         <button type="submit" className="s-primary" disabled={busy || value.trim().length < 3}>
           {busy ? (
             <>

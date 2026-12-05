@@ -32,11 +32,28 @@ const t = (max: number) => z.string().trim().min(1).max(max);
 const opt = (max: number) => z.string().trim().max(max).optional();
 const icon = z.enum(ICONS).optional().catch(undefined);
 const status = z.enum(STATUSES).optional().catch(undefined);
+/**
+ * An image the team uploaded, referenced ONLY by the id our server assigned
+ * (img_ + 10 chars). Never a URL: the renderer builds /api/assets/<id> itself,
+ * so a spec from the model or a share link can't point at outside content.
+ */
+export const ASSET_ID = /^img_[a-z0-9]{10}$/;
+const asset = z.string().regex(ASSET_ID).optional().catch(undefined);
+/** The only way an image URL is ever built: our own route plus a validated id. */
+export const assetUrl = (id: string) => `/api/assets/${id}`;
+
 /** Target screen id for navigation. Validated against real screen ids at render time. */
 const to = z.string().trim().max(40).optional();
 
 export const BlockSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("hero"), eyebrow: opt(60), title: t(120), body: opt(280), icon }),
+  z.object({ type: z.literal("hero"), eyebrow: opt(60), title: t(120), body: opt(280), icon, image: asset }),
+  z.object({
+    type: z.literal("image"),
+    asset: z.string().regex(ASSET_ID),
+    alt: opt(120),
+    shape: z.enum(["wide", "square", "round"]).catch("wide"),
+    caption: opt(140),
+  }),
   z.object({ type: z.literal("text"), body: t(600), tone: z.enum(["normal", "muted"]).optional().catch(undefined) }),
   z.object({
     type: z.literal("stats"),
@@ -61,7 +78,7 @@ export const BlockSchema = z.discriminatedUnion("type", [
     type: z.literal("list"),
     title: opt(60),
     items: z
-      .array(z.object({ title: t(80), meta: opt(80), icon, status, to, badge: opt(20) }))
+      .array(z.object({ title: t(80), meta: opt(80), icon, status, to, badge: opt(20), image: asset }))
       .min(1)
       .max(8),
   }),
@@ -153,6 +170,7 @@ export const MetaSchema = z.object({
   lang: z.enum(["ar", "en"]).catch("ar"),
   theme: z.enum(THEMES).catch("navy"),
   style: z.enum(STYLES).catch("clinical"),
+  logo: asset,
   icon: z.enum(ICONS).catch("heart"),
   audience: opt(140),
   problem: opt(280),

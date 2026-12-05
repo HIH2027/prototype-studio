@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/Icon";
 import { THEME_TOKENS } from "@/lib/themes";
-import type { Meta } from "@/lib/spec";
+import { ASSET_ID, assetUrl, type Meta } from "@/lib/spec";
 
 /** Small stable hash so every app name gets its own, repeatable mark. */
 function seed(s: string) {
@@ -17,7 +17,8 @@ function seed(s: string) {
  * motif seeded from the app's name (orbit ring, offset tile or corner arc) makes
  * two apps with the same icon still look different. Pure SVG, no external images.
  */
-export function AppLogo({ meta, size = 40, image }: { meta: Pick<Meta, "name" | "theme" | "style" | "icon">; size?: number; image?: string }) {
+export function AppLogo({ meta, size = 40 }: { meta: Pick<Meta, "name" | "theme" | "style" | "icon"> & { logo?: string }; size?: number }) {
+  const image = meta.logo && ASSET_ID.test(meta.logo) ? assetUrl(meta.logo) : undefined;
   const t = THEME_TOKENS[meta.theme] ?? THEME_TOKENS.navy;
   const h = seed(meta.name || "app");
   const motif = h % 3;

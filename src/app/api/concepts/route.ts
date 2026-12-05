@@ -2,6 +2,8 @@ import { LlmError, streamText } from "@/server/llm";
 import { parseLooseJson, takeObjects } from "@/server/json";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { conceptSystemPrompt, conceptUserMessage } from "@/server/prompt";
+import { cacheKey, getCached, normalize, recall, remember, setCached } from "@/server/memory";
+import { readAttachments } from "@/server/attachments";
 import { cleanText, LENSES, MetaSchema, parseScreenLenient, STYLES, THEMES, type Concept, type StreamEvent } from "@/lib/spec";
 
 export const maxDuration = 120;
@@ -31,6 +33,24 @@ export async function POST(req: Request) {
 
   // Server-assigned slots keep the three directions apart: different audience
   // lens, different design language, different colour.
+  // Memory: the same idea is served from cache (no model call) unless the team
+  // asks for fresh directions; then we also avoid what they already saw.
+  const att = readAttachments(body);
+  const key = cacheKey("concepts", lang, normalize(idea), att.assets, att.data);
+  const fresh = body.fresh === true;
+  const cached = await getCached<Concept[]>(key);
+  if (cached?.length && !fresh) {
+    const body = cached.map((concept, index) => JSON.stringify({ type: "concept", index, concept })).join("\n");
+    return new Response(`${body}\n${JSON.stringify({ type: "done", count: cached.length, cached: true })}\n`, {
+      headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  const similar = await recall(idea);
+  const avoid = [
+    ...(cached ?? []).map((c) => ({ name: c.meta.name, angle: c.why })),
+    ...similar.map((s) => ({ name: s.name, angle: s.angle })),
+  ].slice(0, 9);
+
   const lenses: (typeof LENSES)[number][] = ["patient", "family", "clinician"];
   const themes = pickThemes();
   const styles = [...STYLES].sort(() => Math.random() - 0.5);
@@ -43,6 +63,7 @@ export async function POST(req: Request) {
       let buf = "";
       let count = 0;
       const names = new Set<string>();
+      const made: Concept[] = [];
 
       const handleLine = (raw: string) => {
         const line = raw.trim().replace(/^```(?:json|jsonl)?/, "").replace(/```$/, "").trim();
@@ -82,13 +103,14 @@ export async function POST(req: Request) {
           home,
         };
         send({ type: "concept", index: count, concept });
+        made.push(concept);
         count++;
       };
 
       try {
         for await (const text of streamText({
           system: SYSTEM,
-          user: conceptUserMessage(idea, lang, slots),
+          user: conceptUserMessage(idea, lang, slots, avoid) + att.text,
           effort: "low",
           maxTokens: 12000,
           signal: req.signal,
@@ -100,7 +122,11 @@ export async function POST(req: Request) {
         }
         if (buf.trim()) handleLine(buf);
         if (!count) send({ type: "error", code: "empty", message: "no usable concepts" });
-        else send({ type: "done", count });
+        else {
+          send({ type: "done", count });
+          if (made.length === 3) await setCached(key, made);
+          await remember(idea, made.map((c) => ({ name: c.meta.name, angle: c.why, lens: c.lens })));
+        }
       } catch (e) {
         if (!req.signal.aborted) {
           console.error("concepts failed", e);

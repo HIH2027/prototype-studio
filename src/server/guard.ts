@@ -82,7 +82,7 @@ function codeOk(req: Request) {
 }
 
 /** Throws GuardError when the request must be refused. Returns the parsed JSON body. */
-export async function guard(req: Request, bucket: Bucket, { maxBytes = 60_000, model = true } = {}) {
+export async function guard(req: Request, bucket: Bucket, { maxBytes = 60_000, model = true, json = true } = {}) {
   if (!sameOrigin(req)) throw new GuardError(403, "bad_origin");
   if (model && !isConfigured()) throw new GuardError(503, "not_configured");
   // In production, refuse to spend model credits unless shared limits exist:
@@ -109,6 +109,11 @@ export async function guard(req: Request, bucket: Bucket, { maxBytes = 60_000, m
     throw new GuardError(429, "rate_limited");
   }
 
+  if (!json) {
+    // Multipart uploads: the caller reads the body; check the declared size here.
+    if (Number(req.headers.get("content-length") ?? 0) > maxBytes) throw new GuardError(413, "too_large");
+    return {};
+  }
   const raw = await req.text();
   if (raw.length > maxBytes) throw new GuardError(413, "too_large");
   try {

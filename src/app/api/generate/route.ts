@@ -1,5 +1,7 @@
 import { LlmError, streamText } from "@/server/llm";
 import { parseLooseJson, takeObjects } from "@/server/json";
+import { cacheKey, getCached, normalize, setCached } from "@/server/memory";
+import { readAttachments } from "@/server/attachments";
 import { guard, guardResponse, GuardError } from "@/server/guard";
 import { buildFromConceptMessage, createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
 import { cleanText, ConceptSchema, MetaSchema, NextSchema, parseScreenLenient, parseSpec, type Meta, type StreamEvent } from "@/lib/spec";
@@ -18,11 +20,13 @@ export async function POST(req: Request) {
   }
 
   const lang = body.lang === "en" ? "en" : "ar";
+  const att = readAttachments(body);
   let user: string;
   let effort: "low" | "medium";
   // When building from a chosen concept, its identity is locked so the full app
   // looks exactly like the card the team picked.
   let lock: Partial<Meta> = {};
+  let key: string;
   if (body.mode === "edit") {
     const spec = parseSpec(body.spec);
     const instruction = typeof body.instruction === "string" ? body.instruction.trim().slice(0, 1200) : "";
@@ -30,24 +34,41 @@ export async function POST(req: Request) {
     const focus = typeof body.focus === "string" ? body.focus.slice(0, 40) : undefined;
     user = editUserMessage(JSON.stringify(spec), instruction, spec.lang ?? lang, focus);
     effort = "low";
+    user += att.text;
+    key = cacheKey("edit", spec, normalize(instruction), focus, att.assets, att.data);
   } else {
     const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 1500) : "";
     if (prompt.length < 12) return guardResponse(new GuardError(400, "too_short"));
     const concept = body.concept ? ConceptSchema.safeParse(cleanText(body.concept)) : null;
     if (concept?.success) {
-      const { name, tagline, theme, style, icon } = concept.data.meta;
-      lock = { name, tagline, theme, style, icon };
+      const { name, tagline, theme, style, icon, logo } = concept.data.meta;
+      lock = { name, tagline, theme, style, icon, ...(logo ? { logo } : {}) };
       user = buildFromConceptMessage(prompt, JSON.stringify({ meta: concept.data.meta, home: concept.data.home }), lang);
     } else {
       user = createUserMessage(prompt, lang);
     }
     effort = process.env.BUILD_EFFORT === "medium" ? "medium" : "low";
+    user += att.text;
+    key = cacheKey("build", lang, normalize(prompt), concept?.success ? concept.data : null, att.assets, att.data);
+  }
+
+  // Memory: an identical build or change was already generated, so replay it.
+  const replay = await getCached<StreamEvent[]>(key);
+  if (replay?.length) {
+    const lines = [...replay, { type: "done", count: replay.filter((e) => e.type === "screen").length }];
+    return new Response(lines.map((e) => JSON.stringify(e)).join("\n") + "\n", {
+      headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 
   const enc = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (e: StreamEvent) => controller.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+      const record: StreamEvent[] = [];
+      const send = (e: StreamEvent) => {
+        if (e.type === "meta" || e.type === "screen" || e.type === "next") record.push(e);
+        controller.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+      };
       const seen = new Set<string>();
       let buf = "";
       let screens = 0;
@@ -86,7 +107,10 @@ export async function POST(req: Request) {
         }
         if (buf.trim()) handleLine(buf);
         if (!metaSent || !screens) send({ type: "error", code: "empty", message: "no usable output" });
-        else send({ type: "done", count: screens });
+        else {
+          send({ type: "done", count: screens });
+          await setCached(key, record);
+        }
       } catch (e) {
         if (!req.signal.aborted) {
           console.error("generate failed", e);

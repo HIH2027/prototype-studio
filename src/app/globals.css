@@ -666,3 +666,41 @@ img.app-logo-warm { border-radius: 50%; }
 .s-persona-banner small { font-size: 12.5px; opacity: 0.8; }
 .s-persona-banner button { flex: none; border: 0; border-radius: 999px; padding: 7px 14px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
 .s-persona-banner button:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* Attachments */
+.s-composer-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.s-attach { padding-inline: 10px 14px; }
+.s-compact .s-attach-label { display: none; }
+.s-compact .s-attach { padding-inline: 10px; }
+.s-attachments { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 6px; }
+.s-att {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 46px;
+  padding: 4px 26px 4px 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+[dir="rtl"] .s-att { padding: 4px 4px 4px 26px; }
+.s-att img { inline-size: 38px; block-size: 38px; border-radius: 9px; object-fit: cover; background: #fff; }
+.s-att-data { padding-inline-start: 10px; color: var(--navy); }
+.s-att-loading { inline-size: 46px; justify-content: center; padding: 0; }
+.s-att button {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--line-strong);
+  color: var(--ink);
+  cursor: pointer;
+}

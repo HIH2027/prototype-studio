@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import type { Block } from "@/lib/spec";
+import { assetUrl, type Block } from "@/lib/spec";
 import { STATUS_TOKENS } from "@/lib/themes";
 import { Icon } from "@/components/Icon";
 import { Txt, useProto, type Path } from "./context";
@@ -33,8 +33,9 @@ export function BlockView({ block, path }: { block: Block; path: Path }) {
   switch (block.type) {
     case "hero":
       return (
-        <section className="p-hero">
-          {block.icon && (
+        <section className={`p-hero${block.image ? " p-hero-has-img" : ""}`}>
+          {block.image && <Img id={block.image} className="p-hero-img" alt="" />}
+          {block.icon && !block.image && (
             <span className="p-hero-icon">
               <Icon name={block.icon} size={26} weight="duotone" />
             </span>
@@ -100,10 +101,14 @@ export function BlockView({ block, path }: { block: Block; path: Path }) {
             {block.items.map((it, i) => {
               const Row = (
                 <>
-                  {it.icon && (
-                    <span className="p-list-icon">
-                      <Icon name={it.icon} size={20} weight="duotone" />
-                    </span>
+                  {it.image ? (
+                    <Img id={it.image} className="p-list-thumb" alt="" />
+                  ) : (
+                    it.icon && (
+                      <span className="p-list-icon">
+                        <Icon name={it.icon} size={20} weight="duotone" />
+                      </span>
+                    )
                   )}
                   <span className="p-list-main">
                     <Txt className="p-list-title" value={it.title} path={P("items", i, "title")} />
@@ -203,6 +208,18 @@ export function BlockView({ block, path }: { block: Block; path: Path }) {
 
     case "calendar":
       return <CalendarView block={block} path={path} />;
+
+    case "image":
+      return (
+        <figure className={`p-img p-img-${block.shape}`}>
+          <Img id={block.asset} alt={block.alt ?? ""} />
+          {block.caption && (
+            <figcaption>
+              <Txt value={block.caption} path={P("caption")} />
+            </figcaption>
+          )}
+        </figure>
+      );
 
     case "medcard": {
       const live = hasScreen(block.to);
@@ -664,4 +681,12 @@ function ChoicesView({ block, path }: { block: Extract<Block, { type: "choices" 
       </div>
     </section>
   );
+}
+
+/** Team images: only ever loaded from our own asset route by validated id. Hides itself if missing. */
+function Img({ id, alt, className }: { id: string; alt: string; className?: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={assetUrl(id)} alt={alt} className={className} loading="lazy" decoding="async" onError={() => setBroken(true)} />;
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { completeJson, LlmError } from "@/server/llm";
 import { guard, guardResponse, GuardError } from "@/server/guard";
+import { cacheKey, getCached, setCached } from "@/server/memory";
 import { PITCH_SYSTEM, pitchMessage } from "@/server/prompt";
 import { parseLooseJson } from "@/server/json";
 import { cleanText, parseSpec } from "@/lib/spec";
@@ -76,6 +77,10 @@ export async function POST(req: Request) {
     if (!spec) throw new GuardError(400, "bad_spec");
     const lang = body.lang === "en" ? "en" : "ar";
     const idea = typeof body.idea === "string" ? body.idea.slice(0, 1500) : "";
+    // The same app gets the same pitch pack: no second model call.
+    const key = cacheKey("pitch", lang, spec);
+    const hit = await getCached<PitchPack>(key);
+    if (hit) return Response.json(hit);
 
     const text = await completeJson({
       system: PITCH_SYSTEM,
@@ -94,6 +99,7 @@ export async function POST(req: Request) {
       ...parsed.data,
       script: parsed.data.script.map((l) => ({ ...l, screenId: ids.has(l.screenId) ? l.screenId : spec.screens[0].id })),
     };
+    await setCached(key, pack, 7);
     return Response.json(pack);
   } catch (e) {
     if (e instanceof LlmError) {
