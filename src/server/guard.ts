@@ -57,7 +57,9 @@ export function clientIp(req: Request) {
 
 function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  if (!origin) return true; // same-origin fetches from older browsers may omit it
+  // Browsers always send Origin on cross-origin POSTs; a missing header means a
+  // same-origin request or a non-browser client, which the access code covers.
+  if (!origin) return true;
   try {
     return new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
   } catch {
@@ -78,6 +80,11 @@ function codeOk(req: Request) {
 export async function guard(req: Request, bucket: Bucket, { maxBytes = 60_000, model = true } = {}) {
   if (!sameOrigin(req)) throw new GuardError(403, "bad_origin");
   if (model && !process.env.ANTHROPIC_API_KEY) throw new GuardError(503, "not_configured");
+  // In production, refuse to spend model credits unless real limits exist:
+  // memory limits are per serverless instance and barely limit anything there.
+  if (model && process.env.VERCEL_ENV === "production" && (!redis || !process.env.ACCESS_CODE?.trim())) {
+    throw new GuardError(503, "not_configured", "production needs Upstash Redis and ACCESS_CODE");
+  }
   if (model && !codeOk(req)) {
     throw new GuardError(401, req.headers.get("x-access-code") ? "access_denied" : "access_required");
   }

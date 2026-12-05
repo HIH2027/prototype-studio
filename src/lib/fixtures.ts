@@ -103,7 +103,7 @@ export const DEMO_SPEC: AppSpec = {
           title: "صيدليات قريبة",
           items: [
             { name: "صيدلية الحي", meta: "مفتوحة حتى 12 ليلًا", distance: "0.8 كم" },
-            { name: "صيدلية الدواء", meta: "مفتوحة 24 ساعة", distance: "1.4 كم" },
+            { name: "صيدلية الشفاء المناوبة", meta: "مفتوحة 24 ساعة", distance: "1.4 كم" },
           ],
         },
       ],

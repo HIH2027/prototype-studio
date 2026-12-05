@@ -56,7 +56,7 @@ Open <http://localhost:3000>. Add `?demo=1` to load a sample prototype without c
 
 ### Host it for your own hackathon
 
-Deploy to Vercel, add the Upstash Redis integration from the Vercel Marketplace, set `ANTHROPIC_API_KEY` and (recommended) `ACCESS_CODE`, and share the code with your participants.
+Deploy to Vercel, add the Upstash Redis integration from the Vercel Marketplace, set `ANTHROPIC_API_KEY` and `ACCESS_CODE`, and share the code with your participants. In production the studio refuses to call the model until both Redis and an access code are configured, so a public link can't drain your API credits.
 
 ## Contributing
 
