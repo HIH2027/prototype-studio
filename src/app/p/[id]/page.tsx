@@ -14,9 +14,20 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ id }, { d }] = await Promise.all([params, searchParams]);
   const spec = await loadShared(id, d);
   if (!spec) return { title: "Prototype" };
+  const description = spec.tagline ?? spec.solution ?? (spec.lang === "ar" ? "نموذج تطبيق تفاعلي على ابنِ" : "Interactive health app prototype on Ibni");
   return {
     title: spec.name,
-    description: spec.tagline ?? spec.solution,
+    description,
+    openGraph: {
+      title: `${spec.name} · ابنِ`,
+      description,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${spec.name} · ابنِ`,
+      description,
+    },
     robots: { index: false, follow: false },
   };
 }

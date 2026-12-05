@@ -35,7 +35,7 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://ibni.site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -44,11 +44,21 @@ export const metadata: Metadata = {
     template: "%s · ابنِ",
   },
   description:
-    "احكِ فكرتك الصحية وخلال دقيقة يكون عندك نموذج تطبيق تضغط فيه وتعدّله وتشاركه. Describe a health app idea and get a clickable prototype in a minute.",
+    "احكِ فكرتك الصحية وخلال ثوانٍ يكون عندك نموذج تطبيق تضغط فيه وتعدّله وتشاركه مع لجنة التحكيم. Describe a health app idea and get a clickable prototype in seconds.",
   openGraph: {
     title: "ابنِ · استوديو النماذج",
-    description: "From a spoken idea to a clickable health app prototype.",
+    description:
+      "احكِ فكرتك الصحية وخلال ثوانٍ يكون عندك ثلاثة اتجاهات لتطبيق تفاعلي جاهز للتجربة والعرض برمز QR.",
+    siteName: "ابنِ · Ibni",
+    locale: "ar_SA",
+    alternateLocale: ["en_US"],
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ابنِ · استوديو النماذج",
+    description:
+      "احكِ فكرتك الصحية وخلال ثوانٍ يكون عندك نموذج تطبيق تفاعلي تضغط فيه وتعدّله وتشاركه برمز QR.",
   },
 };
 

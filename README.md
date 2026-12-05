@@ -2,7 +2,11 @@
   <img src="docs/images/three-styles.png" alt="Three directions for one idea: a family app, a care-team dashboard and a patient app, each in its own design style" width="880">
 </p>
 
-<h1 align="center">Prototype Studio</h1>
+<p align="center">
+  <img src="public/ibni-mark.svg" alt="Ibni logo" width="56">
+</p>
+
+<h1 align="center">ابنِ · Ibni — Prototype Studio</h1>
 
 <p align="center">
   <strong>Speak a health idea. Get three clickable app directions in seconds.</strong><br>
