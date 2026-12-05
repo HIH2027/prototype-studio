@@ -293,6 +293,7 @@ button { font: inherit; color: inherit; }
 
 /* ───────── Stage ───────── */
 .s-stage {
+  min-inline-size: 0;
   position: relative;
   min-block-size: 100dvh;
   background-color: var(--canvas);
@@ -422,7 +423,7 @@ button { font: inherit; color: inherit; }
   .s-strip-title { display: none; }
 }
 @media (max-width: 900px) {
-  .s-shell { grid-template-columns: 1fr; }
+  .s-shell { grid-template-columns: minmax(0, 1fr); }
   .s-panel { position: static; block-size: auto; box-shadow: 0 1px 0 var(--line); }
   .s-panel-inner { padding: 20px 18px 24px; gap: 22px; }
   .s-hero h1 { font-size: 32px; }
@@ -568,3 +569,67 @@ button { font: inherit; color: inherit; }
 .s-next-chip svg { flex: none; margin-block-start: 3px; }
 .s-next-chip:hover { background: #dbe5fb; }
 .s-next-chip:active { transform: scale(0.98); }
+
+/* ───────── Ready to pitch ───────── */
+.s-pitch { gap: 14px; }
+.s-pitch h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.s-muted { color: var(--ink-faint); font-weight: 400; }
+.s-score { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+.s-score-total { display: flex; flex-direction: column; align-items: center; min-inline-size: 70px; padding-block-start: 2px; }
+.s-score-total strong { font-family: var(--font-display), sans-serif; font-size: 34px; font-weight: 600; line-height: 1; color: var(--navy); }
+.s-score-total span { font-size: 12px; color: var(--ink-faint); margin-block-start: 2px; }
+.s-score-total small { font-size: 12px; color: var(--ink-soft); margin-block-start: 6px; }
+.s-score-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.s-score-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.s-score-name { font-size: 13.5px; font-weight: 500; }
+.s-score-bar { display: inline-flex; gap: 3px; }
+.s-score-bar i { inline-size: 14px; block-size: 6px; border-radius: 3px; background: var(--line-strong); }
+.s-score-bar i[data-on] { background: var(--navy); }
+.s-score-list small { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+.s-pitch-block { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.s-pitch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; align-self: stretch; }
+.s-pitch-row .s-primary, .s-pitch-row .s-secondary { block-size: 34px; padding-inline: 12px; font-size: 13.5px; }
+.s-fixes { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.s-script { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; align-self: stretch; counter-reset: line; }
+.s-script li { counter-increment: line; }
+.s-script button {
+  inline-size: 100%;
+  text-align: start;
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-inline-start: 2px solid var(--line);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.s-script button:hover { background: var(--surface-2); }
+.s-script li[data-now] button { background: var(--blue-soft); border-color: var(--blue); color: #173a9e; }
+.s-qa { align-self: stretch; border-radius: 12px; background: var(--surface-2); }
+.s-qa summary { list-style: none; display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; font-size: 13.5px; font-weight: 500; cursor: pointer; line-height: 1.55; }
+.s-qa summary::-webkit-details-marker { display: none; }
+.s-qa summary svg { flex: none; transition: transform 0.2s; color: var(--ink-faint); }
+.s-qa[open] summary svg { transform: rotate(180deg); }
+.s-qa p { margin: 0; padding: 0 12px 12px; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
+
+/* Demo subtitles on the stage */
+.s-caption {
+  position: absolute;
+  inset-block-end: 22px;
+  inset-inline: 50% auto;
+  translate: -50% 0;
+  inline-size: min(640px, calc(100% - 48px));
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(11, 31, 58, 0.92);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.7;
+  text-align: center;
+  box-shadow: var(--shadow-pop);
+  animation: p-rise 0.3s var(--ease) both;
+}
+[dir="rtl"] .s-caption { translate: 50% 0; }

@@ -118,3 +118,14 @@ export function conceptUserMessage(
 export function buildFromConceptMessage(idea: string, conceptJson: string, lang: "ar" | "en") {
   return `App language (lang): ${lang}\n\nThe team's idea:\n<idea>\n${idea}\n</idea>\n\nThey chose this direction (identity and home screen):\n<chosen>\n${conceptJson}\n</chosen>\n\nBuild the full app in this direction. Keep its name, tagline, theme, style and icon, and keep the home screen (you may polish it, and make every "to" on it point to a screen you build). Then design the remaining screens. Output only the JSON Lines.`;
 }
+
+export const PITCH_SYSTEM = `You are a seasoned health-hackathon judge and pitch coach (a clinician who has also built products). You assess clickable prototypes honestly but kindly, and you help teams win: specific, practical, never generic. Output JSON only, matching the schema.`;
+
+export function pitchMessage(specJson: string, idea: string, lang: "ar" | "en") {
+  const L = lang === "ar" ? "Arabic (natural Modern Standard Arabic as a Saudi team would speak it, Western digits, no \" characters inside text)" : "English";
+  return `The team's idea:\n<idea>\n${idea || "(see the app)"}\n</idea>\n\nTheir prototype:\n<app>\n${specJson}\n</app>\n\nProduce, with EVERY text value (including fix requests) in ${L}:
+1. "scores": score the project 1–5 on exactly these criteria: impact, innovation, feasibility, safety, ux. "why" is one short sentence each, specific to this app.
+2. "fixes": the 3 changes that would raise the score most before the pitch. "title" is under 8 words; "request" is the exact change request the team would type into the studio (one sentence, imperative, refers to real screens), written in the same language as everything else.
+3. "script": a 60-second spoken pitch (about 130–150 words in total) split into 5–7 lines. Each line is what the presenter says while the phone shows the screen in "screenId" (use only screen ids from the app; open with the problem and a person, demo the core flow, end with impact and the ask). Natural, confident, no buzzwords.
+4. "questions": the 3 questions judges are most likely to ask about THIS app, each with a strong 1–2 sentence answer.`;
+}

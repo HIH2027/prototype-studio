@@ -11,6 +11,7 @@ import { Composer } from "./Composer";
 import { PhoneFit } from "./PhoneFit";
 import { ShareDialog } from "./ShareDialog";
 import { ConceptPicker } from "./ConceptPicker";
+import { PitchPanel } from "./PitchPanel";
 import { UI, type UiLang } from "@/lib/i18n";
 import { STARTERS } from "@/lib/starters";
 import { PERSONAS } from "@/lib/personas";
@@ -37,7 +38,8 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
   const [screenId, setScreenId] = useState("");
   const [mode, setMode] = useState<"use" | "edit">("use");
   const [lens, setLens] = useState<Lens>("none");
-  const [busy, setBusy] = useState<null | "explore" | "build" | "change" | "review" | "safety" | "share">(null);
+  const [busy, setBusy] = useState<null | "explore" | "build" | "change" | "review" | "safety" | "share" | "pitch">(null);
+  const [caption, setCaption] = useState<string | null>(null);
   const [concepts, setConcepts] = useState<(Concept | null)[]>([null, null, null]);
   const [next, setNext] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +60,13 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     () => (meta && screens.length ? { ...meta, screens } : null),
     [meta, screens],
   );
+  // A cheap fingerprint of the app, so panels can tell when their results are stale.
+  const version = useMemo(() => {
+    const str = spec ? JSON.stringify(spec) : "";
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return h;
+  }, [spec]);
 
   // Restore language, access code, and the last prototype from this browser.
   // This reads browser-only storage once after hydration, so it can't be a
@@ -542,6 +551,23 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                     )}
                   </div>
 
+                  {spec && (
+                    <PitchPanel
+                      spec={spec}
+                      idea={idea}
+                      lang={lang}
+                      t={t}
+                      version={version}
+                      headers={headers}
+                      busy={busy === "pitch"}
+                      onBusy={(b) => setBusy(b ? "pitch" : null)}
+                      onError={explain}
+                      onApply={(r) => applyChange(r)}
+                      onGo={setScreenId}
+                      onCaption={setCaption}
+                    />
+                  )}
+
                   <section className="s-card">
                     <h2>
                       <UserFocusIcon size={18} weight="bold" />
@@ -728,7 +754,12 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 )}
               </nav>
             </div>
-            {mode === "edit" && !building && (
+            {caption && (
+              <div className="s-caption" dir="auto" aria-live="polite">
+                {caption}
+              </div>
+            )}
+            {mode === "edit" && !building && !caption && (
               <div className="s-edit-banner">
                 <PencilSimpleIcon size={15} weight="bold" />
                 {t.editHint}
