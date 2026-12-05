@@ -734,6 +734,33 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
               </div>
             </div>
 
+            {persona && mode === "use" && !caption && (() => {
+              const p = PERSONAS.find((x) => x.id === persona);
+              return p ? (
+                <div className="s-stage-note s-persona-banner" role="status">
+                  <UserFocusIcon size={18} weight="bold" />
+                  <span>
+                    <strong>{t.youAre.replace("{name}", p.name[lang])}</strong>
+                    <small>{p.experience[lang]}</small>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPersona(null);
+                      setLens("none");
+                    }}
+                  >
+                    {t.exitPersona}
+                  </button>
+                </div>
+              ) : null;
+            })()}
+            {mode === "edit" && !building && !caption && (
+              <div className="s-stage-note s-edit-banner">
+                <PencilSimpleIcon size={15} weight="bold" />
+                {t.editHint}
+              </div>
+            )}
             <div className="s-stage-main">
               <div className="s-phone-slot">
                 <PhoneFit>
@@ -780,36 +807,9 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 )}
               </nav>
             </div>
-            {persona && !caption && (() => {
-              const p = PERSONAS.find((x) => x.id === persona);
-              return p ? (
-                <div className="s-persona-banner" role="status">
-                  <UserFocusIcon size={18} weight="bold" />
-                  <span>
-                    <strong>{t.youAre.replace("{name}", p.name[lang])}</strong>
-                    <small>{p.experience[lang]}</small>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPersona(null);
-                      setLens("none");
-                    }}
-                  >
-                    {t.exitPersona}
-                  </button>
-                </div>
-              ) : null;
-            })()}
             {caption && (
-              <div className="s-caption" dir="auto" aria-live="polite">
+              <div className="s-stage-note s-caption" dir="auto" aria-live="polite">
                 {caption}
-              </div>
-            )}
-            {mode === "edit" && !building && !caption && !persona && (
-              <div className="s-edit-banner">
-                <PencilSimpleIcon size={15} weight="bold" />
-                {t.editHint}
               </div>
             )}
           </>

@@ -9,7 +9,7 @@ import { THEME_TOKENS, themeVars } from "@/lib/themes";
 import type { Copy, UiLang } from "@/lib/i18n";
 import type { Concept } from "@/lib/spec";
 
-/** Three directions side by side (a swipeable row on phones). Each slot fills in as it streams. */
+/** Three directions side by side, with horizontal scrolling on narrower stages. */
 export function ConceptPicker({
   concepts,
   loading,
@@ -54,8 +54,8 @@ export function ConceptPicker({
                 </>
               )}
             </header>
-            <div className="s-concept-phone">
-              <PhoneFit reserve={330} share={3.3}>
+            <div className="s-concept-phone" data-fit>
+              <PhoneFit reserve={330}>
                 {c ? (
                   <Phone spec={{ ...c.meta, screens: [c.home] }} screenId="home" onScreenChange={() => {}} />
                 ) : (
