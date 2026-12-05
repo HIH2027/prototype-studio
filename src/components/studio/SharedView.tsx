@@ -23,7 +23,7 @@ function shareUrl() {
   return u.toString();
 }
 
-export function SharedView({ spec, pitch }: { spec: AppSpec; pitch: boolean }) {
+export function SharedView({ spec, pitch, embed = false }: { spec: AppSpec; pitch: boolean; embed?: boolean }) {
   const [screenId, setScreenId] = useState(spec.screens[0].id);
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => null);
   const url = useSyncExternalStore(noop, shareUrl, () => "");
@@ -58,6 +58,17 @@ export function SharedView({ spec, pitch }: { spec: AppSpec; pitch: boolean }) {
   }, [tour, spec.screens]);
 
   if (narrow === null) return <div style={{ minBlockSize: "100dvh", background: theme.bg }} />;
+
+  // Embed: just the device, centred, for slides, websites and screenshots.
+  if (embed) {
+    return (
+      <div className="x-embed">
+        <PhoneFit reserve={48} byWindow>
+          <Phone spec={spec} screenId={screenId} onScreenChange={setScreenId} />
+        </PhoneFit>
+      </div>
+    );
+  }
 
   if (narrow && !pitch) {
     return <Phone spec={spec} screenId={screenId} onScreenChange={setScreenId} bare />;

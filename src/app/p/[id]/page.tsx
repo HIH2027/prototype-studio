@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ d?: string; pitch?: string }>;
+  searchParams: Promise<{ d?: string; pitch?: string; embed?: string }>;
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -22,8 +22,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function SharedPage({ params, searchParams }: Props) {
-  const [{ id }, { d, pitch }] = await Promise.all([params, searchParams]);
+  const [{ id }, { d, pitch, embed }] = await Promise.all([params, searchParams]);
   const spec = await loadShared(id, d);
   if (!spec) notFound();
-  return <SharedView spec={spec} pitch={pitch === "1"} />;
+  return <SharedView spec={spec} pitch={pitch === "1"} embed={embed === "1"} />;
 }
