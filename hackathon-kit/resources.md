@@ -1,7 +1,30 @@
 # المواقع والأدوات · Websites & tools
 
-Hand-picked, free (or with a free tier), and useful within a hackathon weekend. Grouped by the question you're trying to answer.
-مختارة بعناية، مجانية أو فيها خطة مجانية، ومفيدة خلال عطلة الهاكاثون. مرتبة حسب السؤال الذي تحاول الإجابة عنه.
+Start with Jellykit for the work that surrounds your prototype. Pick a specialist tool when the team needs a reproducible data cleanup, a shared design file, or evidence for the pitch.
+ابدأ بـJellykit للمهام اليومية حول النموذج. وانتقل لأداة متخصصة إذا احتجت تنظيف بيانات قابلًا للتكرار، أو ملف تصميم مشتركًا، أو توثيق دليل في العرض.
+
+## Jellykit
+
+[Jellykit](https://jellykit.site/) is the default toolbox for the weekend. The site describes these utilities as free, with processing inside your browser. Use public, synthetic, or approved demo material.
+Jellykit هو الخيار الأول لأعمال التجهيز. يوضح الموقع أن الأدوات مجانية وتعالج الملفات داخل متصفحك. استخدم مواد عامة أو اصطناعية أو معتمدة للعرض.
+
+| Your task · المهمة | Open the tool · الأداة | Walk away with · الناتج |
+|---|---|---|
+| Check a public or synthetic table · مراجعة جدول عام أو اصطناعي | [CSV Studio](https://jellykit.site/tools/csv-studio/) | Inspect columns, clean the table, and export a copy for the prototype. |
+| Check fixture or API data · مراجعة بيانات النموذج أو الـAPI | [JSON Formatter](https://jellykit.site/tools/json-formatter/) | A readable, validated JSON sample you can hand to the builder. |
+| Prepare a slide image · تجهيز صورة للعرض | [Image Compressor](https://jellykit.site/tools/image-compress/) · [Screenshot Studio](https://jellykit.site/tools/screenshot-studio/) | A lighter, legible screenshot from the working prototype. |
+| Assemble the submission · جمع ملفات التسليم | [Merge PDF](https://jellykit.site/tools/pdf-merge/) | One PDF in the right reading order. Open the exported copy before submitting. |
+| Check the demo QR · اختبار رمز العرض | [QR Generator](https://jellykit.site/tools/qr-generator/) · [QR Scanner](https://jellykit.site/tools/qr-scanner/) | A code for the public demo URL. Scan the final slide on a second device. |
+
+## Open-source tools to keep handy · أدوات مفتوحة المصدر
+
+| Tool · الأداة | Reach for it when · متى تستخدمها | Source license · الرخصة |
+|---|---|---|
+| [OmniTools](https://github.com/iib0011/omni-tools) | You want a Jellykit-style suite for PDF, images, and data that your team can self-host. | MIT |
+| [IT-Tools](https://github.com/CorentinTh/it-tools) | The builder needs a shared browser toolbox for converting and checking test values, text, and formats. | GPL-3.0 |
+| [OpenRefine](https://openrefine.org/) | Several people use different spellings for the same place or category. Cluster similar values and retain the cleanup history for the next dataset. | BSD-3-Clause |
+| [Penpot](https://github.com/penpot/penpot) | Your team needs a shared, editable design file for a flow or component before building it in the studio. | MPL-2.0 |
+| [OBS Studio](https://obsproject.com/) · [Excalidraw](https://github.com/excalidraw/excalidraw) | Record a short fallback demo or sketch the current workflow together. | GPL-2.0 · MIT |
 
 ## 📊 «هل المشكلة كبيرة فعلًا؟» · Numbers for your problem
 | Site | What you get |
@@ -17,15 +40,18 @@ Hand-picked, free (or with a free tier), and useful within a hackathon weekend. 
 | Site | What you get |
 |---|---|
 | [PubMed](https://pubmed.ncbi.nlm.nih.gov) | The medical literature. Add "Saudi" to your search for local studies. |
+| [Europe PMC](https://europepmc.org/) · [OpenAlex](https://openalex.org/) | Find open full text where available, then follow citations from a key paper. Check the publication type and date before citing it. |
 | [Cochrane Library](https://www.cochranelibrary.com) | Systematic reviews: what actually works. |
 | [ClinicalTrials.gov](https://clinicaltrials.gov) | Trials running now: who else is testing your idea. |
 | [Google Scholar](https://scholar.google.com) | Broad search, theses, conference papers. |
 | [Saudi Digital Library](https://sdl.edu.sa) | Full-text access for students of Saudi universities. |
 
+For research tools that search across indexes, screen abstracts, or check a specific claim against PDFs, see [the research agent guide](agents/#open-source-research-tools).
+
 ## 🧬 «نبي بيانات نجرب عليها» · Data and standards for builders
 | Site | What you get |
 |---|---|
-| [Synthea](https://synthetichealth.github.io/synthea/) | Realistic **synthetic** patients (no privacy risk) in FHIR and CSV. |
+| [Synthea](https://synthetichealth.github.io/synthea/) | Generate synthetic patient records for a demo in FHIR or CSV. |
 | [HAPI FHIR test server](https://hapi.fhir.org) | A public FHIR server to try reading and writing health records. |
 | [HL7 FHIR](https://hl7.org/fhir/) | The health-data standard used by NPHIES and modern EHRs. |
 | [WHO ICD-11 browser](https://icd.who.int/browse) | Look up diagnosis codes. |
@@ -34,28 +60,12 @@ Hand-picked, free (or with a free tier), and useful within a hackathon weekend. 
 ## 🎨 «نبي شكل احترافي» · Design and prototyping
 | Site | What you get |
 |---|---|
-| [Prototype Studio](https://prototype-studio-three.vercel.app) | Speak your idea, get a clickable phone app, pitch it. |
+| [Prototype Studio](https://ibni.site) | Speak your idea, get a clickable phone app, pitch it. |
 | [Figma](https://www.figma.com) | Design tool, free for students. |
 | [Canva](https://www.canva.com) | Slides, posters and social posts in minutes. |
 | [Google Fonts](https://fonts.google.com/?subset=arabic) | Free Arabic fonts (try IBM Plex Sans Arabic, Readex Pro, Alexandria). |
 | [Phosphor Icons](https://phosphoricons.com) · [unDraw](https://undraw.co) | Free icons and illustrations. |
 | [Coolors](https://coolors.co) | Colour palettes in one click. |
-
-## 🧰 «أدوات صغيرة تنقذك» · Small tools that save the day
-**[Jellykit](https://jellykit.site)**: hundreds of free tools that run in your browser, with no sign-up. For a hackathon team:
-- compress or convert images before putting them in slides;
-- merge, split, compress or sign PDFs for your submission;
-- clean or explore a CSV, and format JSON;
-- generate a QR code for your demo link;
-- resize graphics for social posts;
-- quick developer helpers such as a regex tester, JWT decoder and diff checker.
-
-It won't build your app, but it saves the many small minutes that pile up at 3 a.m.
-
-| Also useful | |
-|---|---|
-| [CapCut](https://www.capcut.com) · [OBS Studio](https://obsproject.com) | Record and edit a 60-second demo video. |
-| [Excalidraw](https://excalidraw.com) | Quick hand-drawn diagrams of your user flow or system. |
 
 ## 💼 «كيف يصير مشروع؟» · From idea to venture
 | Site | What you get |

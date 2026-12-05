@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://prototype-studio-three.vercel.app"><strong>Try it live →</strong></a> ·
+  <a href="https://ibni.site"><strong>Try it live →</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="hackathon-kit/">Hackathon kit</a> ·
   <a href="LICENSE">MIT license</a>
@@ -85,8 +85,8 @@ Prototype Studio is a standard Next.js app. Deploy it to Vercel or any Node host
 
 The repo also ships a practical [hackathon kit](hackathon-kit/) on a 48-hour roadmap:
 
-- **[Websites & tools](hackathon-kit/resources.md):** curated free resources for health statistics, research evidence, synthetic patient data, design, small utilities and Saudi startup support.
-- **[Research agents](hackathon-kit/agents/):** six copy-paste prompts that turn any AI assistant into a problem researcher, competitor scout, evidence reviewer, interview designer, feasibility analyst or a tough judge panel.
+- **[Websites & tools](hackathon-kit/resources.md)** Start with [Jellykit](hackathon-kit/resources.md#jellykit) for files, screenshots, and QR codes. Find open-source alternatives, Saudi health data, and research sources when you need them.
+- **[Research agents](hackathon-kit/agents/)** Copy-paste prompts to investigate workflows, test assumptions, and audit pitch claims, plus open-source tools for literature research.
 - **[Templates](hackathon-kit/templates/):** feasibility study, 3-year financial model, business model, problem-validation canvas and a 10-slide pitch deck.
 - **[Saudi rules in one page each](hackathon-kit/regulation/):** SFDA software as a medical device, PDPL personal data protection, and NPHIES.
 

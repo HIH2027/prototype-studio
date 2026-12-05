@@ -20,20 +20,20 @@
 |---|---|---|
 | **Hour 0–3** | Prove the problem is real and big | [🔎 Problem researcher](agents/problem-researcher.md) · [Numbers sites](resources.md) |
 | | Map what already exists | [🧭 Competitor scout](agents/competitor-scout.md) |
-| | Talk to 5 real people | [🎤 Interview designer](agents/interview-designer.md) |
+| | Trace the current workflow and prepare interviews | [Workflow investigator](agents/workflow-investigator.md) · [🎤 Interview designer](agents/interview-designer.md) |
 | **Hour 3–5** | Write it down on one page | [Problem validation canvas](templates/problem-validation-canvas.md) |
-| **Hour 5–20** | Build the prototype | [Prototype Studio](https://prototype-studio-three.vercel.app) · [Design tools](resources.md) |
+| **Hour 5–20** | Test the riskiest assumption and build the prototype | [Assumption stress tester](agents/assumption-stress-test.md) · [Prototype Studio](https://ibni.site) |
 | | Check the approach works clinically | [📚 Evidence reviewer](agents/evidence-reviewer.md) |
 | | Check the rules early | [SFDA](regulation/sfda-samd.md) · [PDPL](regulation/pdpl.md) · [NPHIES](regulation/nphies.md) |
 | **Hour 20–36** | Make it a venture | [📈 Feasibility analyst](agents/feasibility-analyst.md) · [Feasibility study](templates/feasibility-study.md) · [Financial model](templates/financial-model.csv) · [Business model](templates/business-model.md) |
-| **Hour 36–46** | Build and rehearse the pitch | [Pitch deck](templates/pitch-deck.md) · [Judging criteria](judging-criteria.md) · [⚖️ Judge simulator](agents/judge-simulator.md) |
-| **Hour 46–48** | Polish: compress images, merge PDFs, QR code for your demo | [Jellykit and small tools](resources.md) |
+| **Hour 36–46** | Verify claims and rehearse the pitch | [Pitch claim auditor](agents/pitch-claim-auditor.md) · [Pitch deck](templates/pitch-deck.md) · [Judging criteria](judging-criteria.md) · [⚖️ Judge simulator](agents/judge-simulator.md) |
+| **Hour 46–48** | Compress images, merge PDFs, and scan the final demo QR | [Jellykit](resources.md#jellykit) |
 
 ## 📦 What's inside · المحتويات
 
-**[Websites & tools](resources.md):** curated free sites for health statistics, research evidence, synthetic patient data, design, small utilities and Saudi startup support.
+**[Websites & tools](resources.md)** Start with [Jellykit](resources.md#jellykit) for the team's everyday tasks. The guide also covers open-source tools, Saudi health statistics, research evidence, synthetic patient data, and design.
 
-**[Research agents](agents/):** six copy-paste prompts that turn any AI assistant into a problem researcher, competitor scout, evidence reviewer, interview designer, feasibility analyst or a tough judge panel.
+**[Research agents](agents/)** Copy-paste prompts for problem research, workflow investigation, assumption testing, and pitch review, plus open-source tools for searching and screening papers.
 
 **[Templates](templates/):**
 | | |
