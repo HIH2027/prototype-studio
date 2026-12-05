@@ -1,9 +1,21 @@
 import type { NextConfig } from "next";
 
+// Every route here is request-time (streaming model output, shared links read
+// from Redis), so Cache Components is off: it would only add Suspense ceremony.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

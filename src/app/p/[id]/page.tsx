@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { loadShared } from "@/server/store";
+import { SharedView } from "@/components/studio/SharedView";
+
+export const dynamic = "force-dynamic";
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ d?: string; pitch?: string }>;
+};
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ id }, { d }] = await Promise.all([params, searchParams]);
+  const spec = await loadShared(id, d);
+  if (!spec) return { title: "Prototype" };
+  return {
+    title: spec.name,
+    description: spec.tagline ?? spec.solution,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function SharedPage({ params, searchParams }: Props) {
+  const [{ id }, { d, pitch }] = await Promise.all([params, searchParams]);
+  const spec = await loadShared(id, d);
+  if (!spec) notFound();
+  return <SharedView spec={spec} pitch={pitch === "1"} />;
+}
