@@ -381,7 +381,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
           <div className="s-top">
             <button type="button" className="s-brand" onClick={reset}>
               <Image className="s-logo" src="/ibni-mark.svg" alt="" width={40} height={40} />
-              <span>
+              <span className="s-brand-label">
                 <span className="s-brand-name">{t.brand}</span>
                 <span className="s-brand-sub">{t.brandSub}</span>
               </span>
