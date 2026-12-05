@@ -6,6 +6,7 @@ export const DEMO_SPEC: AppSpec = {
   tagline: "تذكير بسيط بالأدوية، وطمأنينة للعائلة",
   lang: "ar",
   theme: "navy",
+  style: "warm",
   icon: "pill",
   audience: "كبار السن الذين يتناولون أكثر من دواء، وأبناؤهم",
   problem: "ينسى كثير من كبار السن جرعات أدويتهم، ولا يعرف الأبناء إلا بعد أن تسوء الحالة.",

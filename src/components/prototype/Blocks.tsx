@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Block } from "@/lib/spec";
 import { STATUS_TOKENS } from "@/lib/themes";
 import { Icon } from "@/components/Icon";
@@ -200,7 +200,165 @@ export function BlockView({ block, path }: { block: Block; path: Path }) {
 
     case "choices":
       return <ChoicesView block={block} path={path} />;
+
+    case "calendar":
+      return <CalendarView block={block} path={path} />;
+
+    case "medcard": {
+      const live = hasScreen(block.to);
+      const Body = (
+        <>
+          <span className="p-med-icon">
+            <Icon name={block.icon ?? "pill"} size={24} weight="duotone" />
+          </span>
+          <span className="p-list-main">
+            <Txt as="strong" className="p-med-name" value={block.name} path={P("name")} />
+            <Txt className="p-med-dose" value={block.dose} path={P("dose")} />
+            {block.note && <Txt as="small" className="p-list-meta" value={block.note} path={P("note")} />}
+          </span>
+          <span className="p-med-side">
+            {block.time && <Txt className="p-med-time p-num" value={block.time} path={P("time")} />}
+            <StatusDot status={block.status} />
+          </span>
+        </>
+      );
+      return live ? (
+        <button type="button" className="p-med" onClick={() => navigate(block.to)}>
+          {Body}
+        </button>
+      ) : (
+        <div className="p-med">{Body}</div>
+      );
+    }
+
+    case "onboarding":
+      return <OnboardingView block={block} path={path} />;
+
+    case "timer":
+      return <TimerView block={block} path={path} />;
   }
+}
+
+function CalendarView({ block, path }: { block: Extract<Block, { type: "calendar" }>; path: Path }) {
+  const [sel, setSel] = useState(block.selected ?? 0);
+  const P = (...k: (string | number)[]) => [...path, ...k];
+  const day = block.days[Math.min(sel, block.days.length - 1)];
+  return (
+    <section className="p-group">
+      {block.title && <Txt as="h3" className="p-group-title" value={block.title} path={P("title")} />}
+      <div className="p-cal" role="tablist">
+        {block.days.map((d, i) => (
+          <button key={i} type="button" role="tab" aria-selected={i === sel} className="p-cal-day" onClick={() => setSel(i)}>
+            <Txt as="small" value={d.label} path={P("days", i, "label")} />
+            <Txt as="strong" className="p-num" value={d.date} path={P("days", i, "date")} />
+            <span className="p-cal-dot" data-status={d.status ?? "none"} />
+          </button>
+        ))}
+      </div>
+      {day?.note && (
+        <p className="p-cal-note">
+          <Txt value={day.note} path={P("days", sel, "note")} />
+        </p>
+      )}
+    </section>
+  );
+}
+
+function OnboardingView({ block, path }: { block: Extract<Block, { type: "onboarding" }>; path: Path }) {
+  const { navigate, hasScreen, lang } = useProto();
+  const [i, setI] = useState(0);
+  const P = (...k: (string | number)[]) => [...path, ...k];
+  const s = block.slides[i];
+  const last = i === block.slides.length - 1;
+  return (
+    <section className="p-onb">
+      <div className="p-onb-art" aria-hidden="true">
+        <span className="p-onb-ring" />
+        <Icon name={s.icon ?? "heart"} size={44} weight="duotone" />
+      </div>
+      <div className="p-onb-copy" key={i}>
+        <Txt as="h2" className="p-onb-title" value={s.title} path={P("slides", i, "title")} />
+        {s.body && <Txt as="p" className="p-onb-body" value={s.body} path={P("slides", i, "body")} multiline />}
+      </div>
+      <div className="p-onb-dots" aria-hidden="true">
+        {block.slides.map((_, j) => (
+          <span key={j} data-on={j === i ? "true" : undefined} />
+        ))}
+      </div>
+      <button
+        type="button"
+        className="p-btn p-btn-primary"
+        onClick={() => (last ? hasScreen(block.to) && navigate(block.to) : setI(i + 1))}
+      >
+        {last ? (
+          block.cta ? <Txt value={block.cta} path={P("cta")} /> : <span>{lang === "ar" ? "ابدأ" : "Get started"}</span>
+        ) : (
+          <span>{lang === "ar" ? "التالي" : "Next"}</span>
+        )}
+      </button>
+    </section>
+  );
+}
+
+function TimerView({ block, path }: { block: Extract<Block, { type: "timer" }>; path: Path }) {
+  const { lang } = useProto();
+  const [left, setLeft] = useState(block.seconds);
+  const [running, setRunning] = useState(false);
+  const P = (...k: (string | number)[]) => [...path, ...k];
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => {
+      setLeft((l) => {
+        if (l <= 1) {
+          setRunning(false);
+          return 0;
+        }
+        return l - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [running]);
+
+  const frac = left / block.seconds;
+  const R = 54;
+  const C = 2 * Math.PI * R;
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  return (
+    <section className="p-timer">
+      <div className="p-timer-dial" data-running={running ? "true" : undefined}>
+        <svg viewBox="0 0 128 128" aria-hidden="true">
+          <circle cx="64" cy="64" r={R} className="p-timer-track" />
+          <circle
+            cx="64"
+            cy="64"
+            r={R}
+            className="p-timer-fill"
+            strokeDasharray={C}
+            strokeDashoffset={C * (1 - frac)}
+            transform="rotate(-90 64 64)"
+          />
+        </svg>
+        <span className="p-timer-time p-num">
+          {mm}:{ss}
+        </span>
+      </div>
+      <Txt as="strong" className="p-timer-label" value={block.label} path={P("label")} />
+      {block.pattern && <Txt className="p-timer-pattern" value={block.pattern} path={P("pattern")} />}
+      {block.caption && <Txt as="small" className="p-list-meta" value={block.caption} path={P("caption")} />}
+      <button
+        type="button"
+        className="p-btn p-btn-secondary"
+        onClick={() => {
+          if (left === 0) setLeft(block.seconds);
+          setRunning((r) => !r);
+        }}
+      >
+        {running ? (lang === "ar" ? "إيقاف مؤقت" : "Pause") : left === 0 ? (lang === "ar" ? "مرة أخرى" : "Again") : lang === "ar" ? "ابدأ" : "Start"}
+      </button>
+    </section>
+  );
 }
 
 function FieldView({ block, path }: { block: Extract<Block, { type: "field" }>; path: Path }) {

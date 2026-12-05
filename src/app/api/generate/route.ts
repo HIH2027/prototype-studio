@@ -1,7 +1,8 @@
 import { LlmError, streamText } from "@/server/llm";
+import { parseLooseJson } from "@/server/json";
 import { guard, guardResponse, GuardError } from "@/server/guard";
-import { createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
-import { cleanText, MetaSchema, parseScreenLenient, parseSpec, type StreamEvent } from "@/lib/spec";
+import { buildFromConceptMessage, createSystemPrompt, createUserMessage, editUserMessage } from "@/server/prompt";
+import { cleanText, ConceptSchema, MetaSchema, NextSchema, parseScreenLenient, parseSpec, type Meta, type StreamEvent } from "@/lib/spec";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
@@ -19,6 +20,9 @@ export async function POST(req: Request) {
   const lang = body.lang === "en" ? "en" : "ar";
   let user: string;
   let effort: "low" | "medium";
+  // When building from a chosen concept, its identity is locked so the full app
+  // looks exactly like the card the team picked.
+  let lock: Partial<Meta> = {};
   if (body.mode === "edit") {
     const spec = parseSpec(body.spec);
     const instruction = typeof body.instruction === "string" ? body.instruction.trim().slice(0, 1200) : "";
@@ -29,7 +33,14 @@ export async function POST(req: Request) {
   } else {
     const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 1500) : "";
     if (prompt.length < 12) return guardResponse(new GuardError(400, "too_short"));
-    user = createUserMessage(prompt, lang);
+    const concept = body.concept ? ConceptSchema.safeParse(cleanText(body.concept)) : null;
+    if (concept?.success) {
+      const { name, tagline, theme, style, icon } = concept.data.meta;
+      lock = { name, tagline, theme, style, icon };
+      user = buildFromConceptMessage(prompt, JSON.stringify({ meta: concept.data.meta, home: concept.data.home }), lang);
+    } else {
+      user = createUserMessage(prompt, lang);
+    }
     effort = process.env.BUILD_EFFORT === "medium" ? "medium" : "low";
   }
 
@@ -45,18 +56,17 @@ export async function POST(req: Request) {
       const handleLine = (rawLine: string) => {
         const line = rawLine.trim().replace(/^```(?:json|jsonl)?/, "").replace(/```$/, "").trim();
         if (!line.startsWith("{")) return;
-        let obj: Record<string, unknown>;
-        try {
-          obj = JSON.parse(line);
-        } catch {
-          return;
-        }
+        const obj = parseLooseJson(line) as Record<string, unknown> | null;
+        if (!obj) return;
         if (obj.meta && !metaSent) {
-          const m = MetaSchema.safeParse(cleanText({ lang, ...(obj.meta as object) }));
+          const m = MetaSchema.safeParse(cleanText({ lang, ...(obj.meta as object), ...lock }));
           if (m.success) {
             metaSent = true;
             send({ type: "meta", meta: m.data });
           }
+        } else if (obj.next) {
+          const n = NextSchema.safeParse(cleanText(obj.next));
+          if (n.success) send({ type: "next", items: n.data });
         } else if (obj.screen && screens < 8) {
           const s = parseScreenLenient(obj.screen);
           if (s && !seen.has(s.id) && s.blocks.length) {

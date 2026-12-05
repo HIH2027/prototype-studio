@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Readex_Pro, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Readex_Pro, IBM_Plex_Mono, Alexandria } from "next/font/google";
 import "./globals.css";
 import "@/components/prototype/prototype.css";
 
@@ -16,6 +16,14 @@ const text = IBM_Plex_Sans_Arabic({
   variable: "--font-text",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Alexandria: geometric display for the "bold" prototype style.
+const bold = Alexandria({
+  variable: "--font-bold",
+  subsets: ["arabic", "latin"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -52,7 +60,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+    <html lang="ar" dir="rtl" className={`${display.variable} ${text.variable} ${mono.variable} ${bold.variable}`}>
       <body>{children}</body>
     </html>
   );

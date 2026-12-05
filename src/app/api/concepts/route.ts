@@ -1,0 +1,110 @@
+import { LlmError, streamText } from "@/server/llm";
+import { parseLooseJson } from "@/server/json";
+import { guard, guardResponse, GuardError } from "@/server/guard";
+import { conceptSystemPrompt, conceptUserMessage } from "@/server/prompt";
+import { cleanText, LENSES, MetaSchema, parseScreenLenient, STYLES, THEMES, type Concept, type StreamEvent } from "@/lib/spec";
+
+export const maxDuration = 120;
+
+const SYSTEM = conceptSystemPrompt();
+
+/** Pick three different themes so the concepts look different at a glance. */
+function pickThemes(): (typeof THEMES)[number][] {
+  const pool = [...THEMES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 3);
+}
+
+export async function POST(req: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await guard(req, "generate");
+  } catch (e) {
+    return guardResponse(e);
+  }
+  const lang = body.lang === "en" ? "en" : "ar";
+  const idea = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 1500) : "";
+  if (idea.length < 12) return guardResponse(new GuardError(400, "too_short"));
+
+  // Server-assigned slots keep the three directions apart: different audience
+  // lens, different design language, different colour.
+  const lenses: (typeof LENSES)[number][] = ["patient", "family", "clinician"];
+  const themes = pickThemes();
+  const styles = [...STYLES].sort(() => Math.random() - 0.5);
+  const slots = lenses.map((lens, i) => ({ lens, style: styles[i], theme: themes[i] }));
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (e: StreamEvent) => controller.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+      let buf = "";
+      let count = 0;
+      const names = new Set<string>();
+
+      const handleLine = (raw: string) => {
+        const line = raw.trim().replace(/^```(?:json|jsonl)?/, "").replace(/```$/, "").trim();
+        if (!line.startsWith("{") || count >= 3) return;
+        const obj = parseLooseJson(line) as { concept?: Record<string, unknown> } | null;
+        if (!obj) {
+          console.warn("concept line unparseable", line.length, line.slice(-120));
+          return;
+        }
+        const c = obj.concept ? (cleanText(obj.concept) as Record<string, unknown>) : null;
+        if (!c) return;
+        const slot = slots[count];
+        // The slot's style and theme win, so the three never collapse into one look.
+        const meta = MetaSchema.safeParse({ lang, ...(c.meta as object), style: slot.style, theme: slot.theme });
+        const home = parseScreenLenient({ ...(c.home as object), id: "home" });
+        if (!meta.success || !home || names.has(meta.data.name)) {
+          console.warn("concept rejected", meta.success ? "duplicate or bad home" : meta.error.issues[0]?.path);
+          return;
+        }
+        names.add(meta.data.name);
+        const concept: Concept = {
+          lens: (LENSES as readonly string[]).includes(String(c.lens)) ? (c.lens as Concept["lens"]) : slot.lens,
+          why: typeof c.why === "string" && c.why.trim() ? c.why.trim().slice(0, 160) : meta.data.tagline ?? meta.data.name,
+          meta: meta.data,
+          home,
+        };
+        send({ type: "concept", index: count, concept });
+        count++;
+      };
+
+      try {
+        for await (const text of streamText({
+          system: SYSTEM,
+          user: conceptUserMessage(idea, lang, slots),
+          effort: "low",
+          maxTokens: 12000,
+          signal: req.signal,
+        })) {
+          buf += text;
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            handleLine(buf.slice(0, nl));
+            buf = buf.slice(nl + 1);
+          }
+        }
+        handleLine(buf);
+        if (!count) send({ type: "error", code: "empty", message: "no usable concepts" });
+        else send({ type: "done", count });
+      } catch (e) {
+        if (!req.signal.aborted) {
+          console.error("concepts failed", e);
+          const code = e instanceof LlmError ? (e.code === "refused" ? "model_refused" : e.code) : "upstream";
+          if (count) send({ type: "done", count });
+          else send({ type: "error", code, message: "concepts failed" });
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" },
+  });
+}

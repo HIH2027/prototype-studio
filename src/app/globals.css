@@ -485,3 +485,86 @@ button { font: inherit; color: inherit; }
   .x-shared { grid-template-columns: 1fr; justify-items: center; }
   .x-copy { order: 2; }
 }
+
+/* ───────── Concept picker ───────── */
+.s-hero-sm h1 { font-size: 30px; }
+[dir="ltr"] .s-hero-sm h1 { font-size: 32px; }
+.s-idea {
+  margin: 0;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--navy);
+  background: var(--surface-2);
+  border-radius: 4px 12px 12px 4px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+[dir="rtl"] .s-idea { border-radius: 12px 4px 4px 12px; }
+.s-concepts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+  align-items: start;
+}
+.s-concept {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 14px 16px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px var(--line);
+  animation: p-rise 0.45s var(--ease) both;
+  transition: box-shadow 0.2s, background 0.2s, transform 0.2s;
+}
+.s-concept[data-ready]:hover { background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-pop); transform: translateY(-2px); }
+.s-concept-head { align-self: stretch; display: flex; flex-direction: column; gap: 6px; min-block-size: 112px; }
+.s-concept-head h3 { margin: 2px 0 0; font-family: var(--font-display), sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--navy); }
+.s-concept-head p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); }
+.s-concept-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.s-tag { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1.5px solid currentColor; line-height: 1.6; }
+.s-tag-soft { color: var(--ink-soft); border-color: var(--line-strong); font-weight: 500; }
+.s-skel-line { display: block; block-size: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--line), #f1f3f7, var(--line)); background-size: 200% 100%; animation: p-shimmer 1.4s linear infinite; }
+.s-concept-phone { display: grid; place-items: center; }
+.s-concept-cta { inline-size: 100%; }
+.s-concept-cta:disabled { background: #c4cad6; }
+
+@media (max-width: 1180px) {
+  .s-concepts { padding: 16px; gap: 14px; }
+  .s-concept-head h3 { font-size: 19px; }
+}
+@media (max-width: 900px) {
+  .s-concepts {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 16px 16px 24px;
+    gap: 12px;
+  }
+  .s-concept { flex: 0 0 84%; scroll-snap-align: center; }
+}
+
+/* ───────── Next-move chips ───────── */
+.s-next { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.s-next-title { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-inline-start: 2px; }
+.s-next-chip {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: start;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--blue-soft);
+  color: #173a9e;
+  font-size: 13.5px;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+}
+.s-next-chip svg { flex: none; margin-block-start: 3px; }
+.s-next-chip:hover { background: #dbe5fb; }
+.s-next-chip:active { transform: scale(0.98); }

@@ -24,6 +24,10 @@ export type ThemeName = (typeof THEMES)[number];
 
 export const STATUSES = ["good", "info", "warning", "danger"] as const;
 
+/** Design languages: each changes shapes, hero treatment, type and spacing, not just colour. */
+export const STYLES = ["clinical", "warm", "bold"] as const;
+export type StyleName = (typeof STYLES)[number];
+
 const t = (max: number) => z.string().trim().min(1).max(max);
 const opt = (max: number) => z.string().trim().max(max).optional();
 const icon = z.enum(ICONS).optional().catch(undefined);
@@ -97,6 +101,38 @@ export const BlockSchema = z.discriminatedUnion("type", [
     label: opt(80),
     items: z.array(z.object({ title: t(60), meta: opt(60), icon, to })).min(2).max(6),
   }),
+  z.object({
+    type: z.literal("calendar"),
+    title: opt(60),
+    days: z
+      .array(z.object({ label: t(10), date: t(6), status, note: opt(40) }))
+      .min(3)
+      .max(7),
+    selected: z.number().int().min(0).max(6).optional().catch(undefined),
+  }),
+  z.object({
+    type: z.literal("medcard"),
+    name: t(60),
+    dose: t(60),
+    time: opt(30),
+    note: opt(120),
+    status,
+    icon,
+    to,
+  }),
+  z.object({
+    type: z.literal("onboarding"),
+    slides: z.array(z.object({ title: t(80), body: opt(200), icon })).min(2).max(4),
+    cta: opt(30),
+    to,
+  }),
+  z.object({
+    type: z.literal("timer"),
+    label: t(60),
+    seconds: z.number().int().min(5).max(3600),
+    pattern: opt(60),
+    caption: opt(120),
+  }),
 ]);
 export type Block = z.infer<typeof BlockSchema>;
 export type BlockType = Block["type"];
@@ -116,6 +152,7 @@ export const MetaSchema = z.object({
   tagline: opt(120),
   lang: z.enum(["ar", "en"]).catch("ar"),
   theme: z.enum(THEMES).catch("navy"),
+  style: z.enum(STYLES).catch("clinical"),
   icon: z.enum(ICONS).catch("heart"),
   audience: opt(140),
   problem: opt(280),
@@ -156,10 +193,26 @@ export function cleanText<T>(value: T): T {
   return value;
 }
 
+/** "Log_Check", "log check" → "log-check": models don't always follow the id format. */
+export function normId(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  return v.trim().toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+}
+
+/** Normalise every "to" inside a block tree so links match normalised screen ids. */
+function normLinks(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(normLinks);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "to" ? normId(x) : normLinks(x)]));
+  }
+  return v;
+}
+
 /** Drop blocks that fail validation instead of failing the whole screen. */
 export function parseScreenLenient(raw: unknown): Screen | null {
   if (!raw || typeof raw !== "object") return null;
-  const r = cleanText(raw) as Record<string, unknown>;
+  const cleaned = cleanText(raw) as Record<string, unknown>;
+  const r = { ...cleaned, id: normId(cleaned.id), blocks: normLinks(cleaned.blocks) } as Record<string, unknown>;
   const blocks = Array.isArray(r.blocks)
     ? r.blocks.flatMap((b) => {
         const p = BlockSchema.safeParse(b);
@@ -195,8 +248,26 @@ export function dedupeIds(screens: Screen[]): Screen[] {
 }
 
 /** Events streamed from /api/generate as NDJSON. */
+/** Short, tappable follow-up suggestions the model offers after a build or change. */
+export const NextSchema = z
+  .array(z.string())
+  .transform((a) => a.map((s) => s.trim().slice(0, 90)).filter(Boolean).slice(0, 3))
+  .refine((a) => a.length > 0);
+
+/** One direction in the concept picker: identity plus a home screen. */
+export const LENSES = ["patient", "family", "clinician", "community", "self"] as const;
+export const ConceptSchema = z.object({
+  lens: z.enum(LENSES).catch("patient"),
+  why: t(160),
+  meta: MetaSchema,
+  home: ScreenSchema,
+});
+export type Concept = z.infer<typeof ConceptSchema>;
+
 export type StreamEvent =
   | { type: "meta"; meta: Meta }
   | { type: "screen"; screen: Screen }
+  | { type: "next"; items: string[] }
+  | { type: "concept"; index: number; concept: Concept }
   | { type: "done"; count: number }
   | { type: "error"; message: string; code?: string };

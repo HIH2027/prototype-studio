@@ -1,4 +1,4 @@
-import { ICONS, THEMES } from "@/lib/spec";
+import { ICONS, STYLES, THEMES } from "@/lib/spec";
 
 /**
  * The block catalog the model may use. Keep in sync with BlockSchema in
@@ -21,19 +21,25 @@ BLOCK TYPES (a screen is a list of blocks, top to bottom; up to 10):
 - {"type":"profile","name","meta"?,"initials"?}  A person card (patient, family member, doctor).
 - {"type":"toggles","items":[{"label","on"?}]}  Settings switches.
 - {"type":"choices","label"?,"items":[{"title","meta"?,"icon"?,"to"?}]}  2–4 large tappable cards, e.g. choosing a path.
+- {"type":"calendar","title"?,"days":[{"label","date","status"?,"note"?}],"selected"?}  A week strip (5–7 days: short day name + date). "note" shows under the strip when a day is tapped.
+- {"type":"medcard","name","dose","time"?,"note"?,"status"?,"icon"?,"to"?}  One medicine as a rich card (name, dose, time). Use instead of a list row when a medicine is the focus.
+- {"type":"onboarding","slides":[{"title","body"?,"icon"?}],"cta"?,"to"?}  2–4 welcome slides with a final button. Only on a first-run/welcome screen.
+- {"type":"timer","label","seconds","pattern"?,"caption"?}  A live countdown ring, e.g. breathing (pattern "Inhale 4 · Exhale 6"), exercise, or waiting time.
 
 "status" anywhere is one of good|info|warning|danger. "icon" is one of: ${ICONS.join(", ")}.
 `;
 
 const FORMAT = `
 OUTPUT FORMAT: JSON Lines. One JSON object per line, nothing else: no prose, no markdown, no code fences.
-Line 1: {"meta":{"name","tagline","lang","theme","icon","audience","problem","solution"}}
+Line 1: {"meta":{"name","tagline","lang","theme","style","icon","audience","problem","solution"}}
 Then one line per screen, in the order a user meets them: {"screen":{"id","title","label"?,"tab"?,"blocks":[...]}}
 - "id": short lowercase slug, letters/digits/hyphens (home, log, family, doctor-message).
 - "label": 1–2 word name for the tab bar and the screen list.
 - "tab": an icon name. Give "tab" to the 2–4 main screens that belong in a bottom tab bar (home first). Detail and confirmation screens get no "tab".
 - "theme": one of ${THEMES.join(", ")}. Pick what fits the audience; vary it between apps.
+- "style": one of ${STYLES.join(", ")}. clinical = calm, precise, trustworthy; warm = soft, human, family; bold = confident, modern, big numbers. Write copy that matches it.
 - "problem" / "solution" / "audience": one plain sentence each, for the pitch slide.
+Last line: {"next":["…","…","…"]}: three short change requests the team would love to try next for THIS app (in the app language, written as the team would ask, e.g. «أضف شاشة ترحيب لأول استخدام»). Concrete, different from each other, each one makes the demo stronger.
 `;
 
 const PRINCIPLES = `
@@ -79,4 +85,36 @@ export function personaReviewMessage(specJson: string, profile: string, lang: "a
 
 export function safetyReviewMessage(specJson: string, lang: "ar" | "en") {
   return `Prototype:\n<app>\n${specJson}\n</app>\n\nCheck this prototype the way a clinical safety officer and a privacy officer would before a public demo. Look for: statements that read as a diagnosis or prescription; missing red flags or emergency escalation where symptoms or readings appear; implausible doses, ranges or thresholds; data collected without a clear need; sharing with family or clinicians without visible consent; identifiers (national ID, insurance numbers) that aren't needed; anything that could make a vulnerable user delay care. Under Saudi rules this relates to SFDA guidance on software as a medical device and the Personal Data Protection Law (PDPL); mention them only where genuinely relevant.\n\nReport up to 5 findings, most serious first, in ${lang === "ar" ? "Arabic (Modern Standard, Western digits)" : "English"}. Title: under 10 words. Detail: 1–2 sentences ending with the fix. If the prototype is genuinely fine, return an empty list.`;
+}
+
+/**
+ * Concept picker: one small call proposes three genuinely different directions,
+ * each with identity + home screen only. The server assigns each concept a
+ * different style and lens so the three never collapse into one idea.
+ */
+const CONCEPT_FORMAT = `
+OUTPUT FORMAT: exactly three JSON Lines, nothing else (no prose, no code fences). One line per concept:
+{"concept":{"lens","why","meta":{"name","tagline","lang","theme","style","icon","audience","problem","solution"},"home":{"id":"home","title","label","tab":"home","blocks":[...]}}}
+- "why": one short sentence in the app language saying what makes this direction different, for the team choosing.
+- "home": only the home screen, 3–6 blocks, showing this direction's core value at a glance. Its buttons may point to screens that will be built later; use short sensible ids.
+- The three concepts must differ in who the app is mainly for (the lens), the core mechanic, the name and the theme. Not three colours of the same app.
+`;
+
+export function conceptSystemPrompt() {
+  return `${PRINCIPLES}\n${CATALOG}\n${CONCEPT_FORMAT}\n${EXAMPLE}`;
+}
+
+export function conceptUserMessage(
+  idea: string,
+  lang: "ar" | "en",
+  slots: { lens: string; style: string; theme: string }[],
+) {
+  const plan = slots
+    .map((s, i) => `Concept ${i + 1}: lens "${s.lens}" (designed mainly for the ${s.lens}), style "${s.style}", theme "${s.theme}".`)
+    .join("\n");
+  return `App language (lang): ${lang}\n\nThe team's idea:\n<idea>\n${idea}\n</idea>\n\nPropose three different directions for it:\n${plan}\nIf a lens truly cannot fit this idea, choose the closest different audience yourself and set "lens" accordingly. Output only the three JSON Lines.`;
+}
+
+export function buildFromConceptMessage(idea: string, conceptJson: string, lang: "ar" | "en") {
+  return `App language (lang): ${lang}\n\nThe team's idea:\n<idea>\n${idea}\n</idea>\n\nThey chose this direction (identity and home screen):\n<chosen>\n${conceptJson}\n</chosen>\n\nBuild the full app in this direction. Keep its name, tagline, theme, style and icon, and keep the home screen (you may polish it, and make every "to" on it point to a screen you build). Then design the remaining screens. Output only the JSON Lines.`;
 }

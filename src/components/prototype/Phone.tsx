@@ -82,6 +82,7 @@ export function Phone({
       <div
         className={`p-device${bare ? " p-bare" : ""}${editable ? " p-editing" : ""} ${className ?? ""}`}
         data-lens={lens}
+        data-style={spec.style ?? "clinical"}
         dir={rtl ? "rtl" : "ltr"}
         lang={spec.lang}
         style={themeVars(spec.theme) as React.CSSProperties}

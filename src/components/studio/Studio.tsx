@@ -2,23 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowCounterClockwiseIcon, CursorClickIcon, PencilSimpleIcon, ShareNetworkIcon, ShieldCheckIcon,
-  UserFocusIcon, WarningCircleIcon, LockSimpleIcon, PlusIcon, TranslateIcon, InfoIcon,
+  ArrowCounterClockwiseIcon, ArrowClockwiseIcon, CursorClickIcon, PencilSimpleIcon, ShareNetworkIcon, ShieldCheckIcon,
+  UserFocusIcon, WarningCircleIcon, LockSimpleIcon, PlusIcon, TranslateIcon, InfoIcon, SparkleIcon,
 } from "@phosphor-icons/react";
 import { Phone, type Lens } from "@/components/prototype/Phone";
 import { Icon } from "@/components/Icon";
 import { Composer } from "./Composer";
 import { PhoneFit } from "./PhoneFit";
 import { ShareDialog } from "./ShareDialog";
+import { ConceptPicker } from "./ConceptPicker";
 import { UI, type UiLang } from "@/lib/i18n";
 import { STARTERS } from "@/lib/starters";
 import { PERSONAS } from "@/lib/personas";
 import { THEME_TOKENS } from "@/lib/themes";
 import { DEMO_SPEC } from "@/lib/fixtures";
 import { ApiError, postJson, setAt, streamEvents } from "@/lib/client";
-import { parseSpec, type AppSpec, type Meta, type Screen } from "@/lib/spec";
+import { parseSpec, type AppSpec, type Concept, type Meta, type Screen } from "@/lib/spec";
 
-type Phase = "compose" | "building" | "ready";
+type Phase = "compose" | "concepts" | "building" | "ready";
 type Finding = { title: string; detail: string; severity: "high" | "medium" | "low"; screenId?: string };
 type LogItem = { kind: "build" | "change"; text: string };
 
@@ -36,11 +37,15 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
   const [screenId, setScreenId] = useState("");
   const [mode, setMode] = useState<"use" | "edit">("use");
   const [lens, setLens] = useState<Lens>("none");
-  const [busy, setBusy] = useState<null | "build" | "change" | "review" | "safety" | "share">(null);
+  const [busy, setBusy] = useState<null | "explore" | "build" | "change" | "review" | "safety" | "share">(null);
+  const [concepts, setConcepts] = useState<(Concept | null)[]>([null, null, null]);
+  const [next, setNext] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [needCode, setNeedCode] = useState(false);
   const [code, setCode] = useState("");
   const [undo, setUndo] = useState<AppSpec[]>([]);
+  const [redo, setRedo] = useState<AppSpec[]>([]);
+  const [original, setOriginal] = useState<AppSpec | null>(null);
   const [log, setLog] = useState<LogItem[]>([]);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [persona, setPersona] = useState<string | null>(null);
@@ -113,7 +118,41 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     setError(t.errorGeneric);
   }
 
-  async function build(prompt: string) {
+  /** Step 1: three different directions for the idea, streamed into the picker. */
+  async function explore(prompt: string) {
+    const text = prompt.trim();
+    if (text.length < 12) return setError(t.errorShort);
+    setError(null);
+    abort.current?.abort();
+    const ctl = new AbortController();
+    abort.current = ctl;
+    setBusy("explore");
+    setPhase("concepts");
+    setConcepts([null, null, null]);
+    let got = 0;
+    try {
+      await streamEvents(
+        "/api/concepts",
+        { prompt: text, lang },
+        (ev) => {
+          if (ev.type === "concept") {
+            got++;
+            setConcepts((cs) => cs.map((c, i) => (i === ev.index ? ev.concept : c)));
+          } else if (ev.type === "error") throw new ApiError(ev.code ?? "stream", ev.message);
+        },
+        ctl.signal,
+        headers(),
+      );
+      if (!got) throw new ApiError("empty", "");
+    } catch (e) {
+      explain(e);
+      if (!got) setPhase("compose");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function build(prompt: string, concept?: Concept) {
     const text = prompt.trim();
     if (text.length < 12) return setError(t.errorShort);
     setError(null);
@@ -131,13 +170,15 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     setPersona(null);
     setLens("none");
     setMode("use");
+    setNext([]);
     let got = 0;
     try {
       await streamEvents(
         "/api/generate",
-        { mode: "create", prompt: text, lang },
+        { mode: "create", prompt: text, lang, concept },
         (ev) => {
           if (ev.type === "meta") setMeta(ev.meta);
+          else if (ev.type === "next") setNext(ev.items);
           else if (ev.type === "screen") {
             got++;
             setScreens((s) => (s.some((x) => x.id === ev.screen.id) ? s : [...s, ev.screen]));
@@ -148,8 +189,9 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
         headers(),
       );
       if (!got) throw new ApiError("empty", "");
-      if (before) setUndo((u) => [...u.slice(-9), before]);
+      if (before) setUndo((u) => [...u.slice(-29), before]); setRedo([]);
       setLog([{ kind: "build", text }]);
+      setOriginal(null); setRedo([]);
       setPhase("ready");
     } catch (e) {
       explain(e);
@@ -176,6 +218,7 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
         { mode: "edit", instruction: text, spec: before, lang, focus: screenId },
         (ev) => {
           if (ev.type === "meta") setMeta(ev.meta);
+          else if (ev.type === "next") setNext(ev.items);
           else if (ev.type === "screen") {
             seen.push(ev.screen.id);
             setScreens((s) => {
@@ -203,7 +246,8 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
         return ordered.length ? ordered : s;
       });
       setScreenId((cur) => (seen.includes(cur) ? cur : seen[0]));
-      setUndo((u) => [...u.slice(-9), before]);
+      setUndo((u) => [...u.slice(-29), before]); setRedo([]);
+      setOriginal((o) => o ?? before);
       setLog((l) => [...l, { kind: "change", text }]);
       setChange("");
       setFindings(null);
@@ -219,7 +263,8 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
 
   function onEdit(path: (string | number)[], value: string) {
     if (!spec) return;
-    setUndo((u) => [...u.slice(-9), spec]);
+    setUndo((u) => [...u.slice(-29), spec]); setRedo([]);
+    setOriginal((o) => o ?? spec);
     const next = parseSpec(setAt(spec, path, value));
     if (next) {
       const { screens: sc, ...m } = next;
@@ -228,14 +273,35 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     }
   }
 
-  function doUndo() {
-    const prev = undo[undo.length - 1];
-    if (!prev) return;
-    setUndo((u) => u.slice(0, -1));
-    const { screens: sc, ...m } = prev;
+  function show(s: AppSpec) {
+    const { screens: sc, ...m } = s;
     setMeta(m);
     setScreens(sc);
-    if (!sc.some((s) => s.id === screenId)) setScreenId(sc[0]?.id ?? "");
+    if (!sc.some((x) => x.id === screenId)) setScreenId(sc[0]?.id ?? "");
+  }
+
+  function doUndo() {
+    const prev = undo[undo.length - 1];
+    if (!prev || !spec) return;
+    setUndo((u) => u.slice(0, -1));
+    setRedo((r) => [...r, spec]);
+    show(prev);
+  }
+
+  function doRedo() {
+    const next = redo[redo.length - 1];
+    if (!next || !spec) return;
+    setRedo((r) => r.slice(0, -1));
+    setUndo((u) => [...u, spec]);
+    show(next);
+  }
+
+  /** Back to the app exactly as it was first built; undoable like any other step. */
+  function toOriginal() {
+    if (!original || !spec) return;
+    setUndo((u) => [...u.slice(-29), spec]);
+    setRedo([]);
+    show(original);
   }
 
   async function review(kind: "persona" | "safety", personaId?: string) {
@@ -278,11 +344,15 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
     setScreens([]);
     setLog([]);
     setUndo([]);
+    setRedo([]);
+    setOriginal(null);
     setFindings(null);
     setSafety(null);
     setPersona(null);
     setLens("none");
     setError(null);
+    setNext([]);
+    setConcepts([null, null, null]);
     localStorage.removeItem(DRAFT_KEY);
   }
 
@@ -360,8 +430,8 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 <Composer
                   value={idea}
                   onChange={setIdea}
-                  onSubmit={() => build(idea)}
-                  busy={busy === "build"}
+                  onSubmit={() => explore(idea)}
+                  busy={busy === "explore" || busy === "build"}
                   placeholder={t.placeholder}
                   submitLabel={t.build}
                   busyLabel={t.building}
@@ -387,6 +457,39 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                   ))}
                 </div>
               </section>
+            </>
+          ) : phase === "concepts" ? (
+            <>
+              <section className="s-hero s-hero-sm">
+                <h1>{t.conceptsTitle}</h1>
+                <p>{t.conceptsBody}</p>
+              </section>
+              <blockquote className="s-idea" dir="auto">{idea}</blockquote>
+              {busy === "explore" && (
+                <div className="s-ticker" aria-live="polite">
+                  <span className="s-spinner" />
+                  {t.exploring}
+                </div>
+              )}
+              {error && <ErrorNote text={error} />}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button type="button" className="s-secondary" disabled={busy === "explore"} onClick={() => explore(idea)}>
+                  <ArrowClockwiseIcon size={16} weight="bold" />
+                  {t.moreConcepts}
+                </button>
+                <button
+                  type="button"
+                  className="s-ghost"
+                  onClick={() => {
+                    abort.current?.abort();
+                    setBusy(null);
+                    setPhase("compose");
+                  }}
+                >
+                  <PencilSimpleIcon size={16} />
+                  {t.editIdea}
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -421,6 +524,17 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                       t={t}
                     />
                     {error && <ErrorNote text={error} />}
+                    {next.length > 0 && busy !== "change" && (
+                      <div className="s-next">
+                        <span className="s-next-title">{t.nextTitle}</span>
+                        {next.map((n, i) => (
+                          <button key={i} type="button" className="s-next-chip" dir="auto" onClick={() => applyChange(n)}>
+                            <SparkleIcon size={14} weight="fill" />
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {log.length > 0 && (
                       <ul className="s-log">
                         {log.map((l, i) => (
@@ -518,6 +632,17 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
               <Phone spec={DEMO_SPEC_FOR(lang)} screenId={DEMO_SPEC_FOR(lang).screens[0].id} onScreenChange={() => {}} className="s-demo-phone" />
             </PhoneFit>
           </div>
+        ) : phase === "concepts" ? (
+          <ConceptPicker
+            concepts={concepts}
+            loading={busy === "explore"}
+            lang={lang}
+            t={t}
+            onChoose={(c) => {
+              setConcepts([null, null, null]);
+              build(idea, c);
+            }}
+          />
         ) : (
           <>
             <div className="s-toolbar">
@@ -542,6 +667,12 @@ export function Studio({ initialLang }: { initialLang?: UiLang }) {
                 <button type="button" className="s-secondary" onClick={doUndo} disabled={!undo.length || !!busy}>
                   <ArrowCounterClockwiseIcon size={16} weight="bold" />
                   {t.undo}
+                </button>                <button type="button" className="s-secondary" onClick={doRedo} disabled={!redo.length || !!busy}>
+                  <ArrowClockwiseIcon size={16} weight="bold" />
+                  {t.redo}
+                </button>
+                <button type="button" className="s-secondary" onClick={toOriginal} disabled={!original || !undo.length || !!busy}>
+                  {t.original}
                 </button>
                 <button type="button" className="s-primary" onClick={share} disabled={!spec || building || busy === "share"}>
                   <ShareNetworkIcon size={17} weight="bold" />
